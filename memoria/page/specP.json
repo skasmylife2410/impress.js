@@ -1,0 +1,7 @@
+{"title": "Memoria Uniatlántico: ahora y propuesta (iPhone SE, 375 px)", "sub": "19.532 px → 14.300 px de alto en el teléfono.", "colWidth": 375, "cols": ["Ahora", "Propuesta"], "noneText": "No existía",
+ "rows": [
+  ["Portada", "rv-curP-1hero.png", "rv-newP-1hero.png"],
+  ["Comentarios", null, "rv-newP-2cmts.png"],
+  ["Eras", "rv-curP-2eras.png", "rv-newP-3eras.png"],
+  ["Aportes", "rv-curP-3bottom.png", "rv-newP-4bottom.png"]
+ ]}

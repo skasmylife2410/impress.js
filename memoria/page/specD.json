@@ -1,0 +1,10 @@
+{"title": "Memoria Uniatlántico: ahora y propuesta (escritorio)", "sub": "Misma página, mismos datos. Menos repetición: 12.691 px → 8.650 px de alto. Nada de esto está publicado todavía.", "colWidth": 860, "cols": ["Ahora (v9, publicado)", "Propuesta (borrador)"], "noneText": "No existía",
+ "rows": [
+  ["Portada", "rv-curD-1hero.png", "rv-newD-1hero.png", "Las cifras del archivo reemplazan la frase larga; los días intensos salen de los datos."],
+  ["El grupo", "rv-curD-2group.png", "rv-newD-2group.png", "Antes: 14 gráficas, varias solo de 2019–20. Ahora: 5, de 2017 a 2026; un mes se abre día por día."],
+  ["Comentarios", null, "rv-newD-3cmts.png", "Nuevo: los 345.368 comentarios, clasificados por año."],
+  ["Temas y horas", null, "rv-newD-4topics.png", "De todos los años; reemplazan las versiones de 2019–20."],
+  ["Línea y momentos clave", null, "rv-newD-5line.png", "La sección «Momentos clave» se vuelve una marca ◆ y un filtro en la línea."],
+  ["Eras", "rv-curD-3eras.png", "rv-newD-6eras.png", "Cada era muestra su mezcla de temas y cuántos hitos están documentados (antes eran 2 gráficas aparte)."],
+  ["Final de página", "rv-curD-4bottom.png", "rv-newD-7bottom.png", "Voces + Líneas personales en una sola sección; las fuentes, en una tabla."]
+ ]}
