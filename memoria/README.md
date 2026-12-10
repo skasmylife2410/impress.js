@@ -2,6 +2,8 @@
 
 Source for the Memoria Uniatlántico page, a public memory of the Universidad del Atlántico. It holds 87 years of milestones, eras and people, and an analysis of the student Consejo Académico group (2017–2026). The page is a single HTML file, published as a claude.ai artifact.
 
+The page is built around one instrument, the year dial: drag the needle, use the arrow keys or press play, and everything below follows the year. That covers its milestones, era and people and, from 2017, the group month by month and day by day, with the month's posts searchable. Links like `#y1998` or `#m2019-10` open a year or a month.
+
 This folder is separate from impress.js and doesn't use it.
 
 ## What's here
@@ -17,6 +19,7 @@ This folder is separate from impress.js and doesn't use it.
 | `tools/keys.js` | Checks that every text string exists in both languages. |
 | `tools/profile.py` | Lists the workbook's sheets and sizes. |
 | `vtscan/vtscan.py` | VirusTotal check for contributions (aportes). Steps are in the file's docstring; `vtscan/test/` holds made-up inputs (`dump/`, `blobs/`). |
+| `page/tm/` | Patch 18, the time machine, as written: markup, styles, script, strings and the patch script. They are already applied to `template.html`; edit `template.html` from now on. |
 | `page/*.js` (the rest) | Tests and review tools; see below. `mock.js` stands in for the claude.ai runtime (database, user, uploads). |
 
 ## The data is not in this repository
@@ -45,8 +48,8 @@ The tests use Playwright with Chromium.
 ```sh
 cd page
 node testpage.js            # wraps Memoria.html for the tests below
-node test15.js              # scrolling, inferred titles, Líneas personales, text hardening
-node test16.js              # the group section: every month since June 2017, day view
+node test15.js              # scrolling over the dial, inferred titles, Líneas personales, text hardening
+node test18.js              # the time machine: dial, filters, eras, play, month → day, month search, deep links, day view
 node vtqueue.js             # admin review queue with VirusTotal results
 node audit2.js Memoria.html run   # es/en × dark/light × 1440/393/375/360: overflow, clipped text, errors
 node contrast.js            # text ≥ 4.5:1, chart marks ≥ 3:1, both themes
@@ -66,4 +69,4 @@ node perf.js Memoria.html   # load time, desktop and a throttled phone
 ## Credits
 
 - Layout approach after [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).
-- Fonts embedded in `template.html`: Archivo (Omnibus-Type) and Doto (Óliver Lalan), both under the SIL Open Font License 1.1.
+- Fonts embedded in `template.html`: Archivo (Omnibus-Type), Doto (Óliver Lalan) and Departure Mono (Helena Zhang), all under the SIL Open Font License 1.1.

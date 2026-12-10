@@ -1,0 +1,33 @@
+  <section class="tm" id="viaje">
+    <div class="wrap">
+      <div class="tmhead">
+        <div><h1>Memoria Uniatlántico</h1><p class="lede" id="lede"></p></div>
+        <div class="tmsearch">
+          <button class="sfake" id="heroSearch" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-t="searchPh">Busca tu nombre, un profesor, un bloque, una fecha…</span></button>
+          <div class="tries" id="heroChips"></div>
+        </div>
+      </div>
+      <div class="tmstage">
+        <div class="tmyear"><canvas id="glyph" width="460" height="140" role="img" aria-label=""></canvas></div>
+        <div class="tmera"><span class="num" id="tmEraY"></span><h2 id="tmEra"></h2><p id="tmEraD"></p></div>
+        <div class="tmctl">
+          <div class="tmbtns">
+            <button class="pill icon" id="tmPrev" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button class="btn" id="tmPlay" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="tmPlayI" d="M3 2v10l9-5z" fill="currentColor"/></svg><span data-t="tmPlay">Reproducir</span></button>
+            <button class="pill icon" id="tmNext" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <form class="daypick" id="dayForm"><label for="dayIn" data-t="dayPick">Elige un día en la U</label><div class="dayrow"><input id="dayIn" type="date" min="1939-01-01" max="2026-12-31" required><button class="btn ghost" type="submit" id="dayGo" data-t="dayGo">Ver ese día</button></div><div class="tries" id="dayTries"></div></form>
+        </div>
+        <div class="tmfil">
+          <div class="tmeras" id="eraStrip" role="group"></div>
+          <div class="tmtops" id="tmTopics" role="group"></div>
+        </div>
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-valuemin="1939" aria-valuemax="2026"><svg aria-hidden="true"></svg><div class="dread num" id="dread" hidden></div></div>
+        <div class="dleg" id="dleg"></div>
+      </div>
+      <div class="tmbody">
+        <div class="tmcol" id="tmLeft" aria-live="polite"></div>
+        <div class="tmcol" id="tmRight"></div>
+      </div>
+    </div>
+  </section>

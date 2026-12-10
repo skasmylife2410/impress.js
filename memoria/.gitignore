@@ -1,9 +1,13 @@
 # The archive's data stays out of this public repository; see README.md.
 consejo
 page/data.json
-page/Memoria.html
+page/Memoria*.html
 page/auditpage.html
 page/grupo/
 page/shots/
 vtscan/test/plan.json
 vtscan/test/out/
+# working backups from applying a patch
+page/*.pre*.html
+page/*.pre*.css
+page/*.pre*.js

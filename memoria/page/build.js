@@ -21,7 +21,7 @@ if (fs.existsSync(SRC)) {
   const KS = ['texto', 'foto', 'video', 'share'];
   const inWindow = (ym) => ym >= '2019-04' && ym <= '2020-01'; // already in the page, curated: the top 100 of each month
   const have = new Set(data.posts.map((p) => p.id));
-  const byMonth = new Map(), gday = {}, gclock = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  const byMonth = new Map(), gday = {}, gclockY = {};
   for (const line of fs.readFileSync(SRC, 'utf8').split('\n')) {
     if (!line) continue;
     const p = JSON.parse(line), ym = p.dt.slice(0, 7), day = p.dt.slice(0, 10);
@@ -29,7 +29,8 @@ if (fs.existsSync(SRC)) {
     if (!byMonth.has(ym)) byMonth.set(ym, []);
     byMonth.get(ym).push(p);
     const g = gday[day] || (gday[day] = [0, 0]); g[0]++; g[1] += p.lk + p.cm;
-    gclock[(new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10))).getUTCDay() + 6) % 7][+p.dt.slice(11, 13)]++; // Monday first
+    const ck = gclockY[day.slice(0, 4)] || (gclockY[day.slice(0, 4)] = new Array(168).fill(0)); // the posting clock of each year, Monday first
+    ck[((new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10))).getUTCDay() + 6) % 7) * 24 + +p.dt.slice(11, 13)]++;
   }
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const STOP = new Set('universidad atlantico estudiantes estudiante porque tambien siempre cuando donde puede pueden tienen tenemos hacer todos todas nuestra nuestro ustedes nosotros'.split(' '));
@@ -64,7 +65,7 @@ if (fs.existsSync(SRC)) {
     });
   });
   data.posts = data.posts.concat(extra);
-  data.gm = gm; data.gday = gday; data.gclock = gclock; data.gtotal = gm.reduce((s, m) => s + m[1], 0); data.grange = [gm[0][0], gm[gm.length - 1][0]];
+  data.gm = gm; data.gday = gday; data.gclockY = gclockY; data.gtotal = gm.reduce((s, m) => s + m[1], 0); data.grange = [gm[0][0], gm[gm.length - 1][0]];
   console.log('group: months', gm.length, 'posts', data.gtotal, 'added to page', extra.length, 'linked to events', extra.filter((p) => p.ev).length, 'month files', (fileBytes / 1048576).toFixed(1), 'MB');
 }
 // ---- what the comments are (tools/extract_comments.py: aggregates only, no text, no names) ----
