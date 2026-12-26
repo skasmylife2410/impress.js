@@ -4,6 +4,8 @@ page/data.json
 page/Memoria*.html
 page/auditpage.html
 page/grupo/
+page/hilos/
+page/words.json
 page/shots/
 vtscan/test/plan.json
 vtscan/test/out/

@@ -1,0 +1,39 @@
+  <section id="calendario" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="calTitle">Día por día</h2><p id="calSub"></p></div><div class="btnrow"><button class="btn ghost" type="button" id="calToday" data-today data-t="cmdToday">Hoy en la historia</button><button class="btn ghost" type="button" id="calLucky" data-t="calLucky">Un día al azar</button></div></div>
+      <div class="calbar">
+        <button class="pill icon" id="calPrev" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="calyear dot" id="calYear" aria-live="polite"></span>
+        <button class="pill icon" id="calNext" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="calstrip" id="calStrip" role="group"></div>
+      </div>
+      <div class="calwrap">
+        <div><div class="calgrid" id="calGrid"></div><div class="calleg" id="calLeg"></div><div id="calLoose"></div></div>
+        <aside class="calside" id="calSide" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="explorar" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="exTitle">Explora las 104.060 publicaciones</h2><p id="exSub"></p></div></div>
+      <form class="exbox" id="exForm" role="search"><label class="exq" for="exQ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="vh" data-t="exLabel">Buscar en todas las publicaciones</span><input id="exQ" type="search" autocomplete="off"></label><button class="btn" type="submit" id="exGo" data-t="exGo">Buscar</button><button class="btn ghost" type="button" id="exLucky" data-t="exLucky">Voy a tener suerte</button></form>
+      <div class="tries" id="exTry"></div>
+      <div class="exfil"><div class="tmtops" id="exYears" role="group"></div><div class="tmtops" id="exTopics" role="group"></div><div class="tmtops" id="exFmt" role="group"></div></div>
+      <div class="exgrid">
+        <div class="excol"><p class="hint" id="exStatus" role="status"></p><div class="exprog" id="exProg" hidden><i></i></div><div id="exTrend"></div><div id="exWord"></div></div>
+        <div class="excol"><div class="tmsort" id="exSort" role="group"></div><div id="exList"></div><button class="btn ghost" type="button" id="exMore" hidden data-t="tmMore">Ver más</button></div>
+      </div>
+      <div id="exSig"></div>
+    </div>
+  </section>
+
+  <section id="eras" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="erTitle">Las siete eras, lado a lado</h2><p data-t="erSub"></p></div></div>
+      <div class="ertab" id="erTable"></div>
+      <div class="erpick"><div><span class="mono muted" data-t="erPickA">Analizar</span><div class="tmeras" id="erStripA" role="group"></div></div><div><span class="mono muted" data-t="erPickB">Comparar con</span><div class="tmeras" id="erStripB" role="group"></div></div></div>
+      <div class="ergrid"><div class="ercol" id="erA"></div><div class="ercol" id="erB"></div></div>
+    </div>
+  </section>
+

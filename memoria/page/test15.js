@@ -33,6 +33,7 @@ srv.listen(0, async () => {
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   ok(/Arrastra la aguja naranja/.test(body), 'the intro says how to use the dial');
   // Líneas personales
+  await p.evaluate(() => { location.hash = '#aportes'; }); await p.waitForTimeout(400);
   ok(await p.isVisible('#linWrap') && await p.isVisible('a[href="#aportes"]') && !(await p.isVisible('#apEmpty')), 'Líneas personales sit inside Aportes, with its nav link');
   const gens = await p.$$eval('#linBody .lgen > h3', (h) => h.map((x) => x.textContent));
   ok(gens.length === 3 && /los 80/.test(gens[0]) && /2010/.test(gens[1]) && /Sin año/.test(gens[2]), 'three generation groups in order: ' + JSON.stringify(gens));

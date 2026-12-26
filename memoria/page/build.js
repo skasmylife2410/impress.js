@@ -21,6 +21,8 @@ if (fs.existsSync(SRC)) {
   const KS = ['texto', 'foto', 'video', 'share'];
   const inWindow = (ym) => ym >= '2019-04' && ym <= '2020-01'; // already in the page, curated: the top 100 of each month
   const have = new Set(data.posts.map((p) => p.id));
+  const OUTD = path.join(__dirname, '..', 'consejo', 'out');
+  const MEDIA = fs.existsSync(path.join(OUTD, 'media.json')) ? JSON.parse(fs.readFileSync(path.join(OUTD, 'media.json'), 'utf8')) : {}; // photo ids, from tools/build_extras.py
   const byMonth = new Map(), gday = {}, gclockY = {};
   for (const line of fs.readFileSync(SRC, 'utf8').split('\n')) {
     if (!line) continue;
@@ -51,7 +53,7 @@ if (fs.existsSync(SRC)) {
     ps.forEach((p) => { tp[Math.max(0, TPS.indexOf(p.tp))]++; if ((p.tx || '').length >= 40) tt[Math.max(0, TPS.indexOf(p.tp))]++; ks[p.sh ? 3 : Math.max(0, KS.indexOf(p.k))]++; lk += p.lk; cm += p.cm; });
     gm.push([ym, ps.length, lk, cm, tp, ks, tt]); // tt: topics of the posts with real text (40+ characters)
     // the whole month, for the day view: [permalink id, "DD HH:MM", reactions, comments, format, topic, text]
-    const rows = ps.map((p) => [p.id.slice(1), p.dt.slice(8, 16), p.lk, p.cm, p.sh ? 3 : Math.max(0, KS.indexOf(p.k)), Math.max(0, TPS.indexOf(p.tp)), cut(p.tx, 400)]);
+    const rows = ps.map((p) => { const r = [p.id.slice(1), p.dt.slice(8, 16), p.lk, p.cm, p.sh ? 3 : Math.max(0, KS.indexOf(p.k)), Math.max(0, TPS.indexOf(p.tp)), cut(p.tx, 400)]; if (MEDIA[p.id.slice(1)]) r.push(MEDIA[p.id.slice(1)]); return r; });
     const body = JSON.stringify(rows);
     fs.writeFileSync(path.join(MONTHS_DIR, ym + '.json'), body); fileBytes += body.length;
     if (inWindow(ym)) return;
@@ -65,6 +67,7 @@ if (fs.existsSync(SRC)) {
     });
   });
   data.posts = data.posts.concat(extra);
+  data.posts.forEach((p) => { if (p.src === 'grupo' && MEDIA[p.id.slice(1)]) p.fb = MEDIA[p.id.slice(1)]; });
   data.gm = gm; data.gday = gday; data.gclockY = gclockY; data.gtotal = gm.reduce((s, m) => s + m[1], 0); data.grange = [gm[0][0], gm[gm.length - 1][0]];
   console.log('group: months', gm.length, 'posts', data.gtotal, 'added to page', extra.length, 'linked to events', extra.filter((p) => p.ev).length, 'month files', (fileBytes / 1048576).toFixed(1), 'MB');
 }
@@ -75,6 +78,17 @@ if (fs.existsSync(CM)) {
   data.cm = { t: c.total, p: c.posts_with_comments, kinds: c.kinds, y: {} };
   Object.keys(c.years).forEach((y) => { const v = c.years[y]; data.cm.y[y] = [v.n, v.k, v.f, v.words_avg, v.within_1h, v.delay_median_min]; });
   console.log('comments:', c.total, 'on', c.posts_with_comments, 'posts');
+}
+// ---- v12 extras (tools/build_extras.py): signature words, era and year analysis, thread index; thread files and the word file sit next to the page ----
+const XD = path.join(__dirname, '..', 'consejo', 'out');
+if (fs.existsSync(path.join(XD, 'extras.json'))) {
+  const x = JSON.parse(fs.readFileSync(path.join(XD, 'extras.json'), 'utf8'));
+  Object.keys(x.year || {}).forEach((y) => { delete x.year[y].top; delete x.year[y].tp; });
+  data.x = x;
+  fs.mkdirSync(path.join(__dirname, 'hilos'), { recursive: true });
+  let nb = 0; fs.readdirSync(path.join(XD, 'hilos')).forEach((f) => { fs.copyFileSync(path.join(XD, 'hilos', f), path.join(__dirname, 'hilos', f)); nb += fs.statSync(path.join(XD, 'hilos', f)).size; });
+  fs.copyFileSync(path.join(XD, 'words.json'), path.join(__dirname, 'words.json'));
+  console.log('extras: thread files', Object.values(x.hilos).reduce((a, b) => a + b, 0), (nb / 1048576).toFixed(1), 'MB; replies shown', x.cm.kept, 'left out', x.cm.hidden, 'vocabulary', x.vocab);
 }
 const d = JSON.stringify(data).replace(/<\//g, '<\\/');
 const t = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');

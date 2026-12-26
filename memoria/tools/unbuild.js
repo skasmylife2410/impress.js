@@ -9,7 +9,8 @@ const html = fs.readFileSync(inp, 'utf8'), tag = 'id="memoria-data">';
 const a = html.indexOf(tag), b = html.indexOf('</script>', a);
 if (a < 0 || b < 0) throw new Error('no memoria-data block in ' + inp);
 const d = JSON.parse(html.slice(a + tag.length, b));
-['gm', 'gday', 'gclock', 'gtotal', 'grange', 'cm'].forEach((k) => delete d[k]);
+['gm', 'gday', 'gclock', 'gclockY', 'gtotal', 'grange', 'cm', 'x'].forEach((k) => delete d[k]);
+d.posts.forEach((p) => { delete p.fb; }); // photo ids are added by build.js
 const inWindow = (ym) => ym >= '2019-04' && ym <= '2020-01'; // same window as build.js
 const added = (p) => p.src === 'grupo' && p.au === 'Miembro del grupo' && p.dt && !inWindow(p.dt.slice(0, 7));
 let n = d.posts.length;

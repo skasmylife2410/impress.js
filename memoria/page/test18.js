@@ -44,7 +44,7 @@ srv.listen(0, async () => {
   ok(qs.length > 0 && qs.length <= 10, 'matching posts listed (' + qs.length + ')');
   await p.fill('#tmQ', ''); await p.waitForTimeout(400);
   await p.evaluate(CLICK, '[data-sort="c"]'); await p.waitForTimeout(200);
-  const cms = await p.$$eval('#tmList .tmrow em', (x) => x.map((e) => +(e.textContent.split('·')[1] || '').replace(/\D/g, '')));
+  const cms = await p.$$eval('#tmList .tmrow em', (x) => x.map((e) => +(e.textContent.split('·').pop() || '').replace(/\D/g, '')));
   ok(cms.length > 2 && cms.every((v, i) => i === 0 || cms[i - 1] >= v), 'sort by comments: ' + cms.slice(0, 4).join(', '));
   await p.evaluate(CLICK, '#tmMore'); await p.waitForTimeout(200);
   ok((await p.$$('#tmList .tmrow')).length === 25, '«Ver más» adds 15 rows');

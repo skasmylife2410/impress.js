@@ -1,5 +1,5 @@
 <title>Memoria Uniatlántico</title>
-<meta name="claude:search" content="A public memory of a Colombian university from 1939 to 2026, built around one year dial. Drag the orange needle through 87 years to see that year’s milestones, era and people and, from 2017, what the student group posted month by month and day by day, with search and a comment analysis. Dark navy page with dot-matrix year numerals; a timeline, archive or time machine.">
+<meta name="claude:search" content="A public memory of a Colombian university, 1939 to 2026, that works like an app. Travel with a year dial, open any day on a calendar, search every post of the student group and see words rise and fall over time, compare seven eras, take guided tours or play guess the year. Dark navy with dot-matrix numerals; a timeline, archive explorer or time machine.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -474,6 +474,227 @@ legend + * { clear: both; }
   .tmsort .tchip { padding: 0 10px; font-size: 13px; }
   .tmsl { display: none; }
 }
+/* v12: one view at a time, a command bar, the calendar, the explorer, the eras, lifelines, tours and the year game */
+main > section.off { display: none !important; }
+main > section { min-height: 60vh; }
+.nav a[aria-current="page"] { color: var(--ink); }
+
+/* command bar actions, above the search results */
+#cmdActs { padding-top: 16px; }
+#cmdActs:empty { display: none; }
+.cmds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+.cmd { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--card); color: var(--ink); min-width: 0; }
+.cmd:hover { border-color: var(--ink2); }
+.cmd b { font-weight: 500; overflow-wrap: anywhere; }
+.cmd span { font-size: var(--fs-small); color: var(--ink2); }
+
+/* tours and the year game */
+.tours { margin-top: 32px; }
+.tourshead { display: flex; gap: 4px 24px; align-items: baseline; flex-wrap: wrap; }
+.tourshead h3 { font-size: var(--fs-h3); }
+.tourrow { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding: 12px 0 8px; }
+.tourcard { flex: 0 0 196px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 12px 14px; min-height: 96px; border: 1px solid var(--line2); border-radius: var(--r); background: none; color: var(--ink); }
+.tourcard:hover { border-color: var(--ink2); background: var(--card); }
+.tourcard .num { font-size: var(--fs-data); color: var(--ink2); }
+.tourcard b { font-weight: 600; line-height: 1.25; display: flex; gap: 8px; align-items: baseline; }
+.tourcard > span:last-child { font-size: var(--fs-small); color: var(--ink2); margin-top: auto; }
+.tourcard.game { border-style: dashed; }
+.tourbar, .quiz { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--ink2); border-radius: var(--r); background: var(--card); display: flex; flex-direction: column; gap: 10px; }
+.tbhead { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.tbprog { display: flex; gap: 3px; }
+.tbprog i { flex: 1; height: 3px; background: var(--line2); border-radius: 1px; }
+.tbprog i.on { background: var(--acc); }
+.tourbar .num { font-size: var(--fs-data); color: var(--ink2); }
+.tourbar h3, .quiz h3 { font-size: var(--fs-h3); line-height: 1.25; }
+.tourbar p { margin: 0; color: var(--ink2); max-width: 78ch; }
+.tourbar .btnrow, .quiz .btnrow { margin-top: 4px; align-items: center; }
+.tourbar .pill:disabled { opacity: .35; cursor: default; }
+.tmrow.on { background: var(--card); box-shadow: inset 3px 0 0 var(--acc); padding-left: 12px; }
+.qztitle { margin: 0; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; line-height: 1.2; max-width: 32ch; text-wrap: balance; }
+.qzbig { margin: 0; font-size: 56px; line-height: 1; }
+.qzres { margin: 0; font-size: var(--fs-h3); }
+.qzres b { font-size: 28px; margin-right: 8px; }
+.quiz .hint { max-width: 78ch; }
+.quizon .tmbody, .quizon .tours, .quizon .tmfil, .quizon .tmera, .quizon .tmctl, .quizon .tourbar, .quizon .tmhead { display: none; }
+.touron .tours, .touron .tmfil, .touron .tmhead, .touron .daypick { display: none; }
+.touron .tm, .quizon .tm, .tm.touron, .tm.quizon { padding-top: 24px; }
+
+/* signature words, format marks */
+.tmsig { margin: 12px 0 0; font-size: var(--fs-small); color: var(--ink2); }
+.pfmt { display: flex; gap: 8px 16px; align-items: baseline; flex-wrap: wrap; font-size: var(--fs-small); }
+
+/* calendar */
+.calbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.calyear { font-size: 44px; line-height: 1; min-width: 4.2ch; text-align: center; }
+.calbar .pill:disabled { opacity: .35; cursor: default; }
+.calstrip { flex: 1 1 320px; display: grid; grid-template-columns: repeat(88, minmax(0, 1fr)); gap: 1px; height: 44px; align-items: end; min-width: 0; }
+.calstrip button { height: 100%; display: flex; align-items: flex-end; border: 0; background: none; padding: 0; min-width: 0; }
+.calstrip i { display: block; width: 100%; background: var(--line2); border-radius: 1px; }
+.calstrip button.g i { background: var(--mid); }
+.calstrip button:hover i { background: var(--ink); }
+.calstrip button.on i { background: var(--acc); }
+.calwrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px 48px; margin-top: 24px; align-items: start; }
+.calgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; }
+.cmh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-weight: 600; }
+.cmh .num { font-size: var(--fs-data); font-weight: 400; color: var(--ink2); }
+.cmh .linkbtn { font-weight: 600; }
+.cw, .cg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cw span { font-family: var(--f-data); font-size: 11px; color: var(--ink2); text-align: center; padding-bottom: 2px; }
+.cd { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 2px; padding: 0; font-family: var(--f-data); font-size: 12px; background: var(--off); color: var(--ink2); min-width: 0; }
+.cd.l1 { background: color-mix(in srgb, var(--ink) 18%, var(--bg)); color: var(--ink); }
+.cd.l2 { background: color-mix(in srgb, var(--ink) 38%, var(--bg)); color: var(--ink); }
+.cd.l3 { background: color-mix(in srgb, var(--ink) 64%, var(--bg)); color: var(--bg); }
+.cd.l4 { background: var(--ink); color: var(--bg); }
+.cd.ev::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--bg); }
+button.cd:hover { outline: 2px solid var(--ink2); outline-offset: 1px; }
+.cd.sel { outline: 2px solid var(--acc); outline-offset: 1px; }
+.calleg { display: flex; align-items: center; gap: 6px; margin-top: 20px; font-size: var(--fs-data); color: var(--ink2); flex-wrap: wrap; }
+.calleg .cd { width: 16px; aspect-ratio: 1; }
+.calleg .calevl { display: inline-flex; align-items: center; gap: 6px; margin-left: 16px; }
+.calside { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--line2); border-radius: var(--r); min-width: 0; }
+.calside .pdate.dot { font-size: 40px; }
+.calside h3 { font-size: var(--fs-h3); }
+.calside .tmrow { grid-template-columns: 76px minmax(0, 1fr) auto; }
+.dyr { display: flex; flex-direction: column; margin-top: 8px; }
+.dyr button { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px; gap: 4px 10px; align-items: center; min-height: 32px; border: 0; background: none; padding: 2px 0; color: var(--ink); text-align: left; }
+.dyr button:disabled { color: var(--ink2); cursor: default; }
+.dyr .dyb { height: 8px; background: var(--off); border-radius: 1px; }
+.dyr .dyb i { display: block; height: 100%; background: var(--mid); border-radius: 1px; }
+.dyr button:not(:disabled):hover .dyb i { background: var(--ink); }
+.dyr button[aria-current] .dyb i { background: var(--acc); }
+.dyr .num { font-size: var(--fs-data); }
+.dyr .num:last-of-type { text-align: right; }
+.dyr em { grid-column: 2 / -1; font-style: normal; font-size: var(--fs-data); color: var(--ink2); }
+.dhr { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; height: 56px; margin-top: 8px; align-items: end; }
+.dhr span { height: 100%; display: flex; align-items: flex-end; }
+.dhr i { display: block; width: 100%; background: var(--mid); border-radius: 1px; }
+.dhr i.pk { background: var(--ink); }
+.cmt { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cmt .num { font-size: var(--fs-data); color: var(--ink2); line-height: 1.6; }
+.cmt p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+#hilo, #poNav { display: flex; flex-direction: column; gap: 8px; }
+#poNav:empty { display: none; }
+
+/* explorer */
+.exbox { display: flex; gap: 8px; flex-wrap: wrap; }
+.exq { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--card); color: var(--ink2); min-width: 0; }
+.exq:focus-within { border-color: var(--ink); }
+.exq input { flex: 1; min-width: 0; min-height: 54px; border: 0; background: none; outline: none; font-size: 18px; color: var(--ink); }
+.exbox .btn { min-height: 56px; }
+.exfil { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.exgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; margin-top: 24px; align-items: start; }
+.excol { min-width: 0; }
+.excol h4 { font-size: var(--fs-body); margin: 24px 0 4px; }
+.excol .hint { margin: 0; }
+.exprog { height: 3px; background: var(--off); border-radius: 1px; margin-top: 10px; overflow: hidden; }
+.exprog i { display: block; height: 100%; width: 0; background: var(--acc); }
+.mstrip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; height: 72px; margin-top: 12px; align-items: end; }
+.mstrip button { height: 100%; display: flex; align-items: flex-end; border: 0; background: none; padding: 0; min-width: 0; }
+.mstrip i { display: block; width: 100%; background: var(--mid); min-height: 0; border-radius: 1px; }
+.mstrip button:hover i { background: var(--ink); }
+.mstrip button.sel i { background: var(--acc); }
+.mstax { position: relative; height: 16px; margin-top: 4px; font-family: var(--f-data); font-size: 11px; color: var(--ink2); }
+.mstax span { position: absolute; top: 0; padding-left: 3px; border-left: 1px solid var(--line2); line-height: 16px; }
+.sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 12px; }
+.sig { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sig .tmchips { margin-top: 0; }
+#exSig { margin-top: 40px; }
+
+/* eras */
+.ertab { overflow-x: auto; }
+.ert { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+.ert th, .ert td { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: middle; }
+.ert thead th { padding-block: 4px; }
+.ert thead button { border: 0; background: none; padding: 8px 0; font-size: var(--fs-data); font-family: var(--f-data); color: var(--ink2); min-height: 40px; }
+.ert thead button:hover, .ert th[aria-sort] button { color: var(--ink); }
+.ert tbody th { font-weight: 500; white-space: normal; min-width: 180px; }
+.ert tbody th .num { display: block; font-size: var(--fs-data); color: var(--ink2); font-weight: 400; }
+.ert tr.on th { box-shadow: inset 3px 0 0 var(--acc); padding-left: 12px; }
+.erbar { position: relative; display: inline-block; width: 96px; height: 8px; background: var(--off); border-radius: 1px; vertical-align: middle; margin-right: 8px; }
+.erbar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 1px; }
+.erbar s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--acc); }
+.erpick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 56px; margin-top: 40px; }
+.erpick .tmeras { margin-top: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
+.erpick .erabtn { flex: 0 0 132px; }
+.ergrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 24px; align-items: start; }
+.ergrid.one { grid-template-columns: minmax(0, 760px); }
+.ercol { min-width: 0; }
+.ercol > .num { font-size: var(--fs-data); color: var(--ink2); }
+.ercol h3 { font-size: var(--fs-h2); line-height: 1.15; margin-top: 2px; }
+.ercol h4 { font-size: var(--fs-body); margin: 28px 0 8px; }
+.erdes { margin: 8px 0 0; color: var(--ink2); }
+.ernums { list-style: none; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line2); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ernums b { display: block; font-size: 26px; line-height: 1.1; font-weight: 400; }
+.ernums span { font-size: var(--fs-small); color: var(--ink2); }
+.erread { margin: 0; padding: 0; list-style: none; }
+.erread li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.eryrs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 56px; align-items: end; }
+.eryrs button { height: 100%; display: flex; align-items: flex-end; border: 0; border-bottom: 1px solid var(--line2); background: none; padding: 0; min-width: 0; }
+.eryrs i { display: block; width: 100%; background: var(--mid); border-radius: 1px 1px 0 0; }
+.eryrs button:hover i { background: var(--acc); }
+.erbars { display: flex; flex-direction: column; }
+.erb { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 44px; gap: 12px; align-items: center; min-height: 36px; border-bottom: 1px solid var(--line); font-size: var(--fs-small); }
+.erb .erbar { width: 100%; margin: 0; }
+.erb .num { text-align: right; }
+
+/* lifelines */
+.life { position: relative; margin-bottom: 8px; }
+.lifeax, .lifer { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.lifeax div { position: relative; height: 18px; font-family: var(--f-data); font-size: 11px; color: var(--ink2); }
+.lifeax div span { position: absolute; top: 0; padding-left: 3px; border-left: 1px solid var(--line2); line-height: 18px; }
+.lifer { width: 100%; min-height: 32px; border: 0; border-top: 1px solid var(--line); background: none; padding: 4px 0; text-align: left; color: var(--ink); }
+.lifen { font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lifer:hover .lifen { text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.lifet { position: relative; height: 14px; }
+.lifeb { position: absolute; top: 4px; height: 6px; background: var(--mid); border-radius: 3px; }
+.lifer:hover .lifeb { background: var(--ink); }
+.lifed { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
+.lifeneedle { position: absolute; top: 18px; bottom: 0; width: 1px; background: var(--acc); pointer-events: none; }
+.lifeneedle span { position: absolute; top: -18px; left: 4px; font-size: 11px; color: var(--ink); }
+.lifeneedle.flip span { left: auto; right: 4px; }
+
+@media (max-width: 1000px) {
+  .calwrap { grid-template-columns: minmax(0, 1fr); }
+  .calside { display: none; }
+  .exgrid, .ergrid, .erpick { grid-template-columns: minmax(0, 1fr); }
+  .sigs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .calgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .ert thead { display: none; }
+  .ert tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ert th, .ert td { border: 0; padding: 4px 0; white-space: normal; }
+  .ert tbody th { grid-column: 1 / -1; }
+  .ert td.ertp { grid-column: 1 / -1; }
+  .ert td.ertp::before { margin-right: auto; }
+  .ert td { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .ert td::before { content: attr(data-l); color: var(--ink2); font-size: var(--fs-data); font-family: var(--f-data); }
+  .ert .erbar { width: 40px; }
+}
+@media (max-width: 640px) {
+  .bar .wrap { flex-wrap: wrap; row-gap: 0; }
+  .bar .mark { flex: 1 1 0; min-width: 0; }
+  .nav { display: flex; order: 3; flex: 1 0 100%; margin-inline: -16px; padding: 0 12px; border-top: 1px solid var(--line); gap: 0; }
+  .nav a { padding: 12px 10px; min-height: 44px; }
+  .nav a.on { text-underline-offset: 6px; }
+  html { scroll-padding-top: 116px; }
+  .calgrid { grid-template-columns: minmax(0, 1fr); }
+  .cd { font-size: 13px; }
+  .calyear { font-size: 36px; }
+  .calstrip { flex-basis: 100%; }
+  .tourbar, .quiz { padding: 16px; }
+  .touron .tmera, .touron .tmctl, .touron .dleg, .quizon .dleg { display: none; }
+  .tourcard { flex-basis: 168px; }
+  .exq input { font-size: 16px; }
+  .exbox .btn { flex: 1 1 auto; justify-content: center; }
+  .ernums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lifeax, .lifer { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .lifeax span:first-child { display: none; }
+  .lifer { padding: 8px 0; }
+  .cmt { grid-template-columns: 72px minmax(0, 1fr); }
+  .cmds { grid-template-columns: minmax(0, 1fr); }
+  .erb { grid-template-columns: 104px minmax(0, 1fr) 40px; }
+}
 </style>
 
 <header class="bar">
@@ -483,7 +704,7 @@ legend + * { clear: both; }
       <b>Memoria Uniatlántico</b>
     </a>
     <nav class="nav" id="nav" aria-label="Secciones">
-      <a href="#viaje" data-t="navTrip">Viaje</a><a href="#personas" data-t="navPeople">Personas</a><a href="#aportes" data-t="navAportes" hidden>Aportes</a>
+      <a href="#viaje" data-view="viaje" data-t="navTrip">Viaje</a><a href="#calendario" data-view="calendario" data-t="navCal">Calendario</a><a href="#explorar" data-view="explorar" data-t="navEx">Explorar</a><a href="#eras" data-view="eras" data-t="navEras">Eras</a><a href="#personas" data-view="personas" data-t="navPeople">Personas</a><a href="#aportes" data-view="aportes" data-t="navAportes" hidden>Aportes</a>
     </nav>
     <div class="acts">
       <button class="pill quiet" id="openAporte" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="aportar">Aportar</span></button>
@@ -522,6 +743,12 @@ legend + * { clear: both; }
         <div class="dial" id="dial" role="slider" tabindex="0" aria-valuemin="1939" aria-valuemax="2026"><svg aria-hidden="true"></svg><div class="dread num" id="dread" hidden></div></div>
         <div class="dleg" id="dleg"></div>
       </div>
+      <div class="tourbar" id="tourBar" hidden></div>
+      <div class="quiz" id="quiz" hidden></div>
+      <div class="tours" id="toursBox">
+        <div class="tourshead"><h3 data-t="tourTitle">Recorridos</h3><p class="hint" data-t="tourSub">Un tema o una era, parada por parada. La aguja se mueve sola.</p></div>
+        <div class="tourrow" id="tourRow"></div>
+      </div>
       <div class="tmbody">
         <div class="tmcol" id="tmLeft" aria-live="polite"></div>
         <div class="tmcol" id="tmRight"></div>
@@ -529,14 +756,55 @@ legend + * { clear: both; }
     </div>
   </section>
 
-  <section id="personas">
+  <section id="calendario" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="calTitle">Día por día</h2><p id="calSub"></p></div><div class="btnrow"><button class="btn ghost" type="button" id="calToday" data-today data-t="cmdToday">Hoy en la historia</button><button class="btn ghost" type="button" id="calLucky" data-t="calLucky">Un día al azar</button></div></div>
+      <div class="calbar">
+        <button class="pill icon" id="calPrev" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="calyear dot" id="calYear" aria-live="polite"></span>
+        <button class="pill icon" id="calNext" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="calstrip" id="calStrip" role="group"></div>
+      </div>
+      <div class="calwrap">
+        <div><div class="calgrid" id="calGrid"></div><div class="calleg" id="calLeg"></div><div id="calLoose"></div></div>
+        <aside class="calside" id="calSide" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="explorar" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="exTitle">Explora las 104.060 publicaciones</h2><p id="exSub"></p></div></div>
+      <form class="exbox" id="exForm" role="search"><label class="exq" for="exQ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="vh" data-t="exLabel">Buscar en todas las publicaciones</span><input id="exQ" type="search" autocomplete="off"></label><button class="btn" type="submit" id="exGo" data-t="exGo">Buscar</button><button class="btn ghost" type="button" id="exLucky" data-t="exLucky">Voy a tener suerte</button></form>
+      <div class="tries" id="exTry"></div>
+      <div class="exfil"><div class="tmtops" id="exYears" role="group"></div><div class="tmtops" id="exTopics" role="group"></div><div class="tmtops" id="exFmt" role="group"></div></div>
+      <div class="exgrid">
+        <div class="excol"><p class="hint" id="exStatus" role="status"></p><div class="exprog" id="exProg" hidden><i></i></div><div id="exTrend"></div><div id="exWord"></div></div>
+        <div class="excol"><div class="tmsort" id="exSort" role="group"></div><div id="exList"></div><button class="btn ghost" type="button" id="exMore" hidden data-t="tmMore">Ver más</button></div>
+      </div>
+      <div id="exSig"></div>
+    </div>
+  </section>
+
+  <section id="eras" class="off">
+    <div class="wrap">
+      <div class="shead"><div><h2 data-t="erTitle">Las siete eras, lado a lado</h2><p data-t="erSub"></p></div></div>
+      <div class="ertab" id="erTable"></div>
+      <div class="erpick"><div><span class="mono muted" data-t="erPickA">Analizar</span><div class="tmeras" id="erStripA" role="group"></div></div><div><span class="mono muted" data-t="erPickB">Comparar con</span><div class="tmeras" id="erStripB" role="group"></div></div></div>
+      <div class="ergrid"><div class="ercol" id="erA"></div><div class="ercol" id="erB"></div></div>
+    </div>
+  </section>
+
+  <section id="personas" class="off">
     <div class="wrap">
       <div class="shead"><div><h2 data-t="peopleTitle">Personas</h2><p data-t="peopleSub">Quienes se repiten en la historia de la U, y los años en que aparecen.</p></div><div class="ptabs" id="ptabs"></div></div>
+      <div class="life" id="life"></div>
+      <h3 class="apsub" data-t="lifeList">Una por una</h3>
       <div class="rows" id="peopleCards"></div>
     </div>
   </section>
 
-  <section id="aportes" hidden>
+  <section id="aportes" class="off" hidden>
     <div class="wrap">
       <div class="shead"><div><h2 data-t="apTitle">Aportes de la comunidad</h2><p data-t="apSub"></p></div><div class="btnrow"><button class="btn" type="button" data-aportar data-t="apCtaH">Contar algo de la historia</button><button class="btn ghost" type="button" data-aportar data-tipo="personal" data-t="linCta">Agregar mi línea</button></div></div>
       <div id="apEmpty" hidden></div>
@@ -564,7 +832,7 @@ legend + * { clear: both; }
     </div>
     <div class="chips" id="sfilters" role="group"></div>
   </div></div>
-  <div class="sres" id="sres"><div class="wrap" id="sresIn"></div></div>
+  <div class="sres" id="sres"><div class="wrap" id="cmdActs"></div><div class="wrap" id="sresIn"></div></div>
 </div>
 
 <div class="search sheet" id="aporte" role="dialog" aria-modal="true" aria-labelledby="aTitle" hidden>
@@ -590,7 +858,7 @@ var S = {
   es: {
     navLine: 'Línea', navCharts: 'Gráficas', navEras: 'Eras', navPeople: 'Personas', navKey: 'Momentos', search: 'Buscar',
     searchPh: 'Busca tu nombre, un profesor, un bloque, una fecha…', focusYear: 'Año en foco', travel: 'Viajar por la línea',
-    lede: function () { return 'La Universidad del Atlántico de 1939 a hoy. Arrastra la aguja naranja por los años o dale a reproducir: abajo aparecen los hitos de ese año, sus personas y, desde 2017, lo que se publicó en el grupo, mes a mes y día por día.'; },
+    lede: function () { return 'La Universidad del Atlántico de 1939 a hoy. Arrastra la aguja naranja por los años, abre cualquier día en el calendario, busca en todas las publicaciones del grupo o compara sus siete eras.'; },
     statYears: 'años, 1939–2026', statEv: 'hitos', statPo: 'publicaciones', statCh: 'personas',
     lineTitle: 'Ochenta y siete años en una línea', lineSub: function (n) { return 'Los ' + n + ' hitos en orden, de la Escuela de Bellas Artes a las elecciones de 2026. Desliza o arrastra la línea; la aguja naranja marca el año en foco.'; },
     tlHint: 'Rueda, arrastre o flechas del teclado', lane: 'Voces del grupo, un trazo por día', lane2: 'Documentos y otros perfiles',
@@ -608,19 +876,19 @@ var S = {
     openFb: 'Abrir en Facebook', postedBy: 'Publicado por', appears: function (n) { return 'Aparece en ' + n; }, linkedEvent: 'Hito relacionado',
     sede: ['Sede Norte (Ciudadela)', 'Centro y Bellas Artes', 'Toda la universidad'],
     sEmpty: 'Escribe al menos dos letras. Puedes buscar nombres, apodos, bloques, programas, fechas como «24 oct 2019» o palabras como «tropel».',
-    sNote: 'La búsqueda cubre hitos, publicaciones, menciones (@nombre), personas y documentos. Los comentarios de cada publicación se sumarán cuando lleguen sus exportaciones.',
+    sNote: 'También puedes escribir una fecha («31 oct 2019», «octubre 2019», «1998») para ir a ese día, mes o año, o una palabra para buscarla en todas las publicaciones del grupo.',
     sNone: function (q) { return 'Nada coincide con «' + q + '». Prueba con menos palabras o sin tildes.'; },
     sCount: function (n) { return n + (n === 1 ? ' resultado' : ' resultados'); }, more: 'Mostrar más',
     try: 'Por ejemplo', posts: function (n) { return n + (n === 1 ? ' publicación' : ' publicaciones'); }, events: function (n) { return n + (n === 1 ? ' hito' : ' hitos'); },
     table: 'Ver tabla', chart: 'Ver gráfica', seeLine: 'Ver en la línea',
     footSrc: 'De dónde salen los datos', footSrcT: function (n) { return 'Hitos de archivo y prensa (' + n.ev + '), la versión oficial de uniatlantico.edu.co, el grupo Consejo Académico de ' + (D.grange ? mlbl(D.grange[0]) + ' a ' + mlbl(D.grange[1]) : 'abr 2019 a ene 2020') + ' (' + fmt(n.ga) + ' publicaciones: las 1.000 con más interacción de cada mes; en la página, las 100 de cada mes de abr 2019 a ene 2020 y las 20 de cada mes del resto; en la vista por día, todas), ' + n.dc + ' documentos de sus administradores y perfiles públicos.'; },
-    footMiss: 'Lo que falta', footMissT: 'Los comentarios del grupo, los meses de 2015–2018 y de 2020 en adelante, y el texto completo de varias notas de prensa que hoy se citan desde resúmenes de búsqueda.',
+    footMiss: 'Lo que falta', footMissT: 'Las fotos y los videos del grupo (solo hay enlaces a Facebook), las respuestas que pasan de 100 por publicación o que ya fueron borradas, lo que se publicó en el grupo antes de junio de 2017 y el texto completo de varias notas de prensa.',
     footFix: '¿Apareces?', footFixT: 'Si apareces en algo y quieres corregirlo o retirarlo, escribe a [CORREO DE CONTACTO]. Todo se revisa antes de publicarse.'
   },
   en: {
     navLine: 'Timeline', navCharts: 'Charts', navEras: 'Eras', navPeople: 'People', navKey: 'Key moments', search: 'Search',
     searchPh: 'Search your name, a professor, a building, a date…', focusYear: 'Year in focus', travel: 'Travel the timeline',
-    lede: function () { return 'The Universidad del Atlántico from 1939 to today. Drag the orange needle through the years or press play: below you get that year’s milestones, its people and, from 2017, what the group posted, month by month and day by day.'; },
+    lede: function () { return 'The Universidad del Atlántico from 1939 to today. Drag the orange needle through the years, open any day on the calendar, search every post of the group or compare its seven eras.'; },
     statYears: 'years, 1939–2026', statEv: 'milestones', statPo: 'posts', statCh: 'people',
     lineTitle: 'Eighty-seven years on one line', lineSub: function (n) { return 'All ' + n + ' milestones in order, from the Fine Arts School to the 2026 elections. Swipe or drag the line; the orange needle marks the year in focus.'; },
     tlHint: 'Wheel, drag or arrow keys', lane: 'Group voices, one stroke per day', lane2: 'Documents and other profiles',
@@ -638,13 +906,13 @@ var S = {
     openFb: 'Open on Facebook', postedBy: 'Posted by', appears: function (n) { return 'Appears in ' + n; }, linkedEvent: 'Related milestone',
     sede: ['North campus (Ciudadela)', 'Downtown & Fine Arts', 'Whole university'],
     sEmpty: 'Type at least two letters. Search names, nicknames, buildings, programmes, dates such as “24 oct 2019” or words such as “tropel”.',
-    sNote: 'Search covers milestones, posts, mentions (@name), people and documents. Each post’s comments will be added when their exports arrive.',
+    sNote: 'You can also type a date (“31 oct 2019”, “October 2019”, “1998”) to go to that day, month or year, or a word to search it across every post of the group.',
     sNone: function (q) { return 'Nothing matches “' + q + '”. Try fewer words or drop the accents.'; },
     sCount: function (n) { return n + (n === 1 ? ' result' : ' results'); }, more: 'Show more',
     try: 'For example', posts: function (n) { return n + (n === 1 ? ' post' : ' posts'); }, events: function (n) { return n + (n === 1 ? ' milestone' : ' milestones'); },
     table: 'Show table', chart: 'Show chart', seeLine: 'Show on the timeline',
     footSrc: 'Where the data comes from', footSrcT: function (n) { return 'Milestones from archives and the press (' + n.ev + '), the official version on uniatlantico.edu.co, the Consejo Académico group from ' + (D.grange ? mlbl(D.grange[0]) + ' to ' + mlbl(D.grange[1]) : 'Apr 2019 to Jan 2020') + ' (' + fmt(n.ga) + ' posts: the 1,000 most-engaged of each month; on the page, the top 100 of each month from Apr 2019 to Jan 2020 and the top 20 of every other month; in the day view, all of them), ' + n.dc + ' documents from its admins and public profiles.'; },
-    footMiss: 'What is missing', footMissT: 'The group’s comments, the months from 2015–2018 and from 2020 onwards, and the full text of several press articles now quoted from search summaries.',
+    footMiss: 'What is missing', footMissT: 'The group’s photos and videos (only links to Facebook), replies beyond 100 per post or already deleted, what the group posted before June 2017, and the full text of several press articles.',
     footFix: 'Are you in here?', footFixT: 'If you appear in something and want it corrected or removed, write to [CONTACT EMAIL]. Everything is reviewed before it is published.'
   }
 };
@@ -921,7 +1189,7 @@ document.addEventListener('click', function (e) {
   if (b.hasAttribute('data-tf')) { TM.f = b.getAttribute('data-tf') || null; if (!TM.f) TM.key = false; tmFiltersChanged(); }
   else if (b.hasAttribute('data-tk')) { TM.key = !TM.key; tmFiltersChanged(); }
   else if (b.hasAttribute('data-era')) { stopPlay(); var er = ERAS.filter(function (x) { return x.id === b.getAttribute('data-era'); })[0]; if (er) { var y0 = er.a; for (var y = er.a; y <= er.b; y++) if (tmHasY(y)) { y0 = y; break; } tmSet(y0); } }
-  else if (b.hasAttribute('data-year')) { stopPlay(); tmSet(+b.getAttribute('data-year'), b.getAttribute('data-ym') || ''); if (b.hasAttribute('data-scroll')) $('#viaje').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); }
+  else if (b.hasAttribute('data-year')) { stopPlay(); tmSet(+b.getAttribute('data-year'), b.getAttribute('data-ym') || ''); if (VIEW !== 'viaje' || b.hasAttribute('data-scroll')) goViaje(); if (!panel.hidden) closePanel(); }
   else if (b.hasAttribute('data-tm')) { TM.m = b.getAttribute('data-tm'); TM.n = 10; TM.seen = true; tmMonth(); tmHash(); }
   else if (b.hasAttribute('data-sort')) { TM.sort = b.getAttribute('data-sort'); TM.n = 10; tmPosts(); }
   else if (b.id === 'tmMore') { TM.n += 15; tmPosts(); }
@@ -951,7 +1219,7 @@ function tmSet(y, ym) {
 }
 function tmHash() {
   clearTimeout(TM.hashT);
-  TM.hashT = setTimeout(function () { if (!panel.hidden) return; try { history.replaceState(null, '', '#' + (TM.m ? 'm' + TM.m : 'y' + TM.y)); } catch (e) {} }, 400);
+  TM.hashT = setTimeout(function () { if (!panel.hidden || VIEW !== 'viaje') return; try { history.replaceState(null, '', '#' + (TM.m ? 'm' + TM.m : 'y' + TM.y)); } catch (e) {} }, 400);
 }
 function tmRender() {
   var y = TM.y, er = eraOf(y);
@@ -961,7 +1229,7 @@ function tmRender() {
   $('#tmEraD').textContent = lang === 'es' ? er.des : er.den;
   Array.prototype.forEach.call(document.querySelectorAll('#eraStrip [data-era]'), function (b) { var on = b.getAttribute('data-era') === er.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#tmPrev').disabled = !tmStep(y, -1); $('#tmNext').disabled = !tmStep(y, 1);
-  dialDyn(); tmLeft(); tmRight();
+  dialDyn(); tmLeft(); tmRight(); xAfterYear();
   syncDay(TM.m ? (D.gday && Object.keys(D.gday).filter(function (d) { return d.slice(0, 7) === TM.m; }).sort(function (a, b) { return D.gday[b][1] - D.gday[a][1]; })[0]) || TM.m + '-01' : y + '-01-01');
 }
 function tmRow(x, when, sub, mark, extra) {
@@ -1006,6 +1274,7 @@ function tmGroup() {
   var cm = D.cm && D.cm.y[y];
   var h = ['<h3><span>' + esc(t('tmGroup')(y)) + '</span><span class="num">' + esc(t('tmInter')(fmt(sum))) + '</span></h3>'];
   h.push('<p class="hint">' + esc(t('tmMonthsHint')) + '</p>');
+  if (X.sigY && X.sigY[y]) h.push(sigLine(t('tmWordsY')(y), X.sigY[y]));
   h.push('<div class="tmmb" role="group" aria-label="' + esc(t('tmGroup')(y)) + '">' + ms.map(function (m, i) {
     var k = ymOf(y, i), lbl = MON[lang][i];
     return '<button type="button"' + (m ? ' data-tm="' + k + '" aria-pressed="' + (k === TM.m) + '" aria-label="' + esc(capf(lbl) + ' ' + y + ': ' + t('tmInter')(fmt(m[2] + m[3]))) + '"' : ' disabled aria-label="' + esc(capf(lbl) + ' ' + y) + '"') + '><i style="height:' + (m ? Math.max(2, 100 * (m[2] + m[3]) / mx).toFixed(1) : 0) + '%"></i><span>' + esc(lbl.charAt(0).toUpperCase()) + '</span></button>';
@@ -1032,9 +1301,11 @@ function tmMonth() {
     return '<button type="button" data-day="' + x.d + '" class="' + (pk && x.d === pk.d ? 'pk' : '') + (evd[x.d] || PEAK[x.d] ? ' ev' : '') + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"><i style="height:' + (x.v ? Math.max(3, 100 * x.v / mx) : 0).toFixed(1) + '%"></i></button>';
   }).join('') + '</div><div class="tmdax"><span>1</span><span>' + Math.ceil(nd / 2) + '</span><span>' + nd + '</span></div>');
   if (pk && pk.v) h.push('<p class="tmpeak">' + esc(t('tmPeak')) + ' <button type="button" class="linkbtn" data-day="' + pk.d + '">' + esc(dateLbl(pk.d)) + (PEAK[pk.d] ? ' · ' + esc(PEAK[pk.d][lang === 'es' ? 0 : 1]) : evd[pk.d] ? ' · ' + esc(evTitle(evd[pk.d])) : '') + '</button> · ' + esc(t('tmInter')(fmt(pk.v))) + '</p>');
+  if (X.sigM && X.sigM[ym]) h.push(sigLine(t('tmWordsM'), X.sigM[ym]));
   h.push('<h4>' + esc(t('tmPostsH')(mname)) + '</h4>');
   h.push('<div class="tmpctl"><label class="tmq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="vh">' + esc(t('tmSearchL')(mname)) + '</span><input id="tmQ" type="search" autocomplete="off" placeholder="' + esc(t('tmSearchPh')) + '" value="' + esc(TM.q) + '"></label>' +
     '<div class="tmsort" role="group" aria-label="' + esc(t('tmSortL')) + '"><span class="tmsl" aria-hidden="true">' + esc(t('tmSortL')) + '</span>' + [['i', t('tmSortI')], ['c', t('tmSortC')], ['r', t('tmSortR')]].map(function (s) { return '<button type="button" class="tchip" data-sort="' + s[0] + '" aria-pressed="' + (TM.sort === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div></div>');
+  h.push(tmFmtChips(ym));
   h.push('<p class="hint" id="tmCount" role="status"></p><div id="tmList"></div><button type="button" class="btn ghost" id="tmMore" hidden>' + esc(t('tmMore')) + '</button>');
   el.innerHTML = h.join('');
   $('#tmQ').addEventListener('input', function () { var v = this.value; clearTimeout(TM.qT); TM.qT = setTimeout(function () { TM.q = v; TM.n = 10; tmPosts(); }, 140); });
@@ -1054,11 +1325,11 @@ function tmPosts() {
   var all = GMON[ym], q = norm(TM.q.trim()), seen = Object.create(null);
   var ps = all.concat(GA.filter(function (p) { return p.dt.slice(0, 7) === ym; })).filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; });
   var total = ps.length;
-  ps = ps.filter(function (p) { return (!TM.f || p.g === TM.f) && (!q || norm((p.ti || '') + ' ' + (p.tx || '')).indexOf(q) >= 0); });
+  ps = ps.filter(function (p) { return (!TM.f || p.g === TM.f) && (TM.fmt < 0 || pfmt(p) === TM.fmt) && (!q || norm((p.ti || '') + ' ' + (p.tx || '')).indexOf(q) >= 0); });
   ps.sort(TM.sort === 'c' ? function (a, b) { return (b.cm || 0) - (a.cm || 0); } : TM.sort === 'r' ? byDt : byReach);
   var shown = ps.slice(0, TM.n);
   $('#tmCount').textContent = all.err ? t('tmLoadErr') : t('tmCount')(shown.length, ps.length, total, TM.f ? gname(TM.f) : '');
-  list.innerHTML = shown.map(function (p) { return tmRow(p, +p.dt.slice(8, 10) + ' ' + MON[lang][+p.dt.slice(5, 7) - 1] + ' · ' + p.dt.slice(11, 16), t('tmReact')(fmt(p.lk || 0), fmt(p.cm || 0)), '<i class="tdot" style="--c:' + gcol(p.g) + '"></i>'); }).join('');
+  list.innerHTML = shown.map(function (p) { return tmRow(p, +p.dt.slice(8, 10) + ' ' + MON[lang][+p.dt.slice(5, 7) - 1] + ' · ' + p.dt.slice(11, 16), fmtLead(p) + t('tmReact')(fmt(p.lk || 0), fmt(p.cm || 0)), '<i class="tdot" style="--c:' + gcol(p.g) + '"></i>'); }).join('');
   $('#tmMore').hidden = ps.length <= TM.n;
 }
 function tmWatch() {
@@ -1148,6 +1419,7 @@ function openItem(id, from) {
         '<dl class="kv"><dt>' + esc(t('postedBy')) + '</dt><dd>' + esc(lang === 'en' && x.au === 'Miembro del grupo' ? 'Group member' : x.au) + '</dd><dt>' + esc(t('topic')) + '</dt><dd>' + esc(gname(x.g)) + '</dd></dl>' +
         '<div class="btnrow"><button type="button" class="btn" data-goto="' + x.id + '">' + esc(t('showOnLine')) + '</button>' + (x.url ? '<a class="btn ghost" href="' + esc(safeHref(x.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openFb')) + '</a>' : '') + '</div>' +
         (ev ? '<div><div class="mono muted">' + esc(t('linkedEvent')) + '</div>' + relRows([ev]) + '</div>' : '');
+      html += postExtras(x);
     } else if (x.kind === 'ch') {
       kind = t('kCh');
       html = '<span class="num pdate">' + esc(x.yrs) + '</span><h2 id="ptitle">' + esc(x.name) + '</h2><span class="mono muted">' + esc(lang === 'es' ? x.roleEs : x.roleEn) + '</span><p class="story">' + esc(lang === 'es' ? x.ses : x.sen) + '</p>' +
@@ -1164,6 +1436,7 @@ function openItem(id, from) {
   $('#pkind').textContent = kind; $('#pbody').innerHTML = html; $('#pbody').scrollTop = 0;
   if (panel.hidden) { lastFocus = from || document.activeElement; panel.hidden = false; scrim.hidden = false; }
   $('#pclose').focus({ preventScroll: true });
+  if (x && x.kind === 'po') postAfter(x);
 }
 function closePanel() { dayOpen = false; panel.hidden = true; scrim.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
 $('#pclose').addEventListener('click', closePanel); scrim.addEventListener('click', closePanel);
@@ -1173,7 +1446,7 @@ document.addEventListener('click', function (e) {
   if (!/^\d{4}/.test(ds || '')) return;
   closePanel(); closeSearch(true);
   tmSet(+ds.slice(0, 4), ds.slice(0, 7));
-  $('#viaje').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' });
+  goViaje();
 });
 
 /* ---------- search ---------- */
@@ -1186,6 +1459,7 @@ function buildIndex() {
     .concat(AP.map(function (a) { return { x: a, k: 'ap', t: norm(a.titulo + ' ' + a.nombre), b: norm([a.historia, a.programa, a.rol && t('roles')[a.rol], apDate(a)].join(' ')) }; }));
 }
 function runSearch() {
+  $('#cmdActs').innerHTML = cmdHtml(q.value);
   var raw = q.value.trim(), nq = norm(raw), toks = nq.split(/\s+/).filter(function (s) { return s.length >= 2; });
   if (!toks.length) { sres.innerHTML = '<div class="empty"><p>' + esc(t('sEmpty')) + '</p><p>' + esc(t('sNote')) + '</p></div>'; renderFilters({}); return; }
   if (!IDX) buildIndex();
@@ -1247,6 +1521,45 @@ document.addEventListener('keydown', function (e) {
 /* ---------- copy for the day view and community contributions ---------- */
 var AS = {
   es: {
+    navCal: 'Calendario', navEx: 'Explorar', navEras: 'Eras', fmt: ['Texto', 'Foto', 'Video', 'Compartido'],
+    cmdH: 'Ir a', cmdDay: function (d) { return 'Abrir el ' + d; }, cmdMonth: function (m) { return 'Ir a ' + m; }, cmdYear: function (y) { return 'Viajar a ' + y; }, cmdCal: function (y) { return 'Ver el calendario de ' + y; },
+    cmdEra: function (n) { return 'Analizar la era «' + n + '»'; }, cmdEx: function (q) { return 'Buscar «' + q + '» en todas las publicaciones'; }, cmdExSub: function (n) { return n + ' publicaciones, de 2017 a 2026'; },
+    cmdLucky: 'Voy a tener suerte', cmdLuckySub: 'Un día, un hito o una publicación al azar', cmdToday: 'Hoy en la historia', cmdTodaySub: 'Este mismo día, año por año', cmdQuiz: 'Adivina el año', cmdQuizSub: 'Cinco hitos; mueve la aguja al año', cmdTour: function (n) { return 'Recorrido: ' + n; },
+    tourTitle: 'Recorridos', tourSub: 'Una era o un tema, parada por parada. La aguja se mueve sola; también sirven las flechas del teclado.', tourStops: function (n) { return n + (n === 1 ? ' parada' : ' paradas'); },
+    tourOf: function (n, i, k) { return 'Recorrido · ' + n + ' · parada ' + i + ' de ' + k; }, tourExit: 'Salir', tourPrev: 'Parada anterior', tourNext: 'Siguiente', tourDone: 'Terminar', tourOpen: 'Abrir la ficha',
+    quizTag: 'Juego', quizAsk: '¿En qué año pasó?', quizHow: 'Arrastra la aguja naranja hasta el año que creas y comprueba. Cada año de distancia resta 5 puntos.', quizCheck: 'Comprobar', quizSee: 'Ver mi puntaje',
+    quizRound: function (i, n, s) { return 'Juego · ronda ' + i + ' de ' + n + ' · ' + s + ' puntos'; }, quizRes: function (g, d, p) { return d === 0 ? 'Exacto. Sumas ' + p + ' puntos.' : 'Dijiste ' + g + ': ' + d + (d === 1 ? ' año' : ' años') + ' de distancia. Sumas ' + p + ' puntos.'; },
+    quizEnd: function (s, m) { return s >= m * 0.8 ? 'Conoces la historia de la U.' : s >= m * 0.5 ? 'Vas bien; el viaje te da el resto.' : 'Hay mucho por recorrer: prueba un recorrido.'; }, quizLog: function (g, p) { return 'Dijiste ' + g + ' · ' + p + ' puntos'; }, quizAgain: 'Jugar otra vez', quizExit: 'Salir del juego',
+    tmWordsY: function (y) { return 'Palabras de ' + y + ':'; }, tmWordsM: 'Palabras del mes:',
+    calTitle: 'Día por día', calLucky: 'Un día al azar', calSub: function (y, g) { return g ? 'Cada casilla es un día de ' + y + '; cuanto más resalta, más interacción hubo en el grupo. Toca un día para abrirlo, o muévete con las flechas del teclado.' : 'En ' + y + ' todavía no existía el grupo: el calendario marca los hitos con fecha exacta. Toca un día para abrirlo.'; },
+    calPrevL: 'Año anterior', calNextL: 'Año siguiente', calStripL: 'Saltar a un año', calLess: 'Menos', calMore: 'Más interacción', calEv: 'Día con un hito', calNone: 'sin publicaciones guardadas',
+    calLoose: function (y) { return 'Hitos de ' + y + ' sin día exacto'; }, calDay: function (n, v) { return n + ' publicaciones guardadas y ' + v + ' interacciones.'; }, calOpen: 'Abrir este día',
+    dayYears: function (d) { return 'El ' + d + ', año por año'; }, dayHoursH: function (h) { return 'Hora por hora; la más activa, de ' + h + ':00 a ' + (h + 1) + ':00'; }, dayMore: function (n) { return 'Ver ' + n + ' más'; },
+    poFmt: 'Formato', poPhoto: 'Ver la foto en Facebook', poVideo: 'Ver el video en Facebook', poOf: function (i, n, d) { return 'Publicación ' + i + ' de ' + n + ' del ' + d + ', en orden'; }, poPrev: '← Anterior', poNext: 'Siguiente →', poDay: 'Ver el día',
+    hiloH: 'Lo que respondieron', hiloLoading: 'Cargando las respuestas…', hiloErr: 'No se pudieron cargar las respuestas. Prueba de nuevo en un momento.',
+    hiloCount: function (n, tot) { return n ? n + (n === 1 ? ' respuesta guardada' : ' respuestas guardadas') + ' de ' + tot + ', sin nombres.' : 'No se guardó ninguna respuesta con texto de las ' + tot + '.'; },
+    hiloHidden: function (n) { return 'No se ' + (n === 1 ? 'muestra 1' : 'muestran ' + n) + ' con insultos o acusaciones a personas.'; }, hiloTag: function (n) { return n + (n === 1 ? ' solo etiquetaba' : ' solo etiquetaban') + ' a alguien.'; },
+    agoNow: 'al instante', agoMin: function (m) { return 'a los ' + m + ' min'; }, agoH: function (h) { return 'a las ' + h + ' h'; }, agoD: function (d) { return d === 1 ? 'al día' : 'a los ' + d + ' días'; },
+    exTitle: 'Explora todas las publicaciones', exSub: function (n) { return 'Busca una palabra en las ' + n + ' publicaciones guardadas del grupo, de 2017 a 2026, y mira cuándo se habló de ella. Filtra por año, tema y formato.'; },
+    exLabel: 'Buscar en todas las publicaciones', exPh: 'Una palabra o varias: paro, matrícula cero, bloque D…', exGo: 'Buscar', exLucky: 'Voy a tener suerte',
+    exYearsL: 'Filtrar por año', exFmtL: 'Filtrar por formato', exAllY: 'Todos los años', exAllF: 'Todos los formatos', exNew: 'Más recientes', exOld: 'Más antiguas',
+    exIdle: 'Escribe algo y busca, o elige un filtro. La primera búsqueda lee los 113 meses del grupo (unos 9 MB); después es inmediata.',
+    exScan: function (d, n, k) { return 'Leyendo ' + d + ' de ' + n + ' meses… ' + k + ' coincidencias.'; }, exDone: function (k, n, q) { return k + ' de ' + n + ' publicaciones' + (q ? ' coinciden con «' + q + '».' : ' con estos filtros.'); },
+    exInMonth: function (m, k) { return 'Se ven las ' + k + ' de ' + m + '; toca el mes otra vez para quitar el filtro.'; }, exErr: function (n) { return n + (n === 1 ? ' mes no se pudo leer.' : ' meses no se pudieron leer.'); },
+    exTrendH: 'Cuándo se publicó', exTrendSub: 'Publicaciones que coinciden, mes a mes. Toca una barra para ver solo ese mes.', exNone: 'Nada coincide. Prueba con otra palabra, sin tildes o con menos filtros.',
+    exWordH: function (w) { return '«' + w + '» en el tiempo'; }, exWordSub: function (n, p, c) { return 'Aparece en ' + n + ' publicaciones y comentarios.' + (p ? ' El mes con más menciones: ' + p + ' (' + c + ').' : '') + ' La altura es la proporción de textos de cada mes que la mencionan.'; },
+    exWordNo: function (n) { return 'No está entre las ' + n + ' palabras más usadas del grupo, así que no hay curva; la búsqueda sí la cuenta en las publicaciones.'; }, exRate: function (v) { return v + ' de cada 1.000 textos'; },
+    exSigH: 'Las palabras de cada año', exSigSub: 'Las que más se usaron ese año frente al resto del archivo, en publicaciones y comentarios. Toca una para buscarla.',
+    erTitle: 'Las siete eras, lado a lado', erSub: 'Las mismas medidas para cada era: cuántos hitos guarda el archivo, qué tan seguidos, de qué tratan y qué tan documentados están. Toca un encabezado para ordenar y una era para analizarla.',
+    erCEra: 'Era', erCYears: 'Años', erCEv: 'Hitos', erCPer: 'Hitos por año', erCDoc: 'Documentados', erCTopic: 'Tema dominante', erCKeys: 'Momentos clave', erCPpl: 'Personas',
+    erPickA: 'Analizar', erPickB: 'Comparar con', erNone: 'Ninguna', erPerL: 'hitos por año', erDocL: 'documentados', erRead: 'Lectura', erTopics: 'De qué tratan sus hitos', erYears: 'Año por año', erPpl: 'Personas de la era',
+    erDom: function (g, p) { return '«' + g + '» es su tema dominante: ' + p + ' de los hitos.'; }, erDense: function (a, b, more) { return a + ' hitos por año; el archivo completo promedia ' + b + '. Es una era ' + (more ? 'más' : 'menos') + ' cargada que el promedio.'; },
+    erPeak: function (y, n) { return y + ' es su año con más hitos: ' + n + '.'; }, erCert: function (v, r) { return (v ? v + (v === 1 ? ' hito es versión o denuncia' : ' hitos son versiones o denuncias') : '') + (v && r ? ' y ' : '') + (r ? r + (r === 1 ? ' es un rumor sin confirmar' : ' son rumores sin confirmar') : '') + '.'; }, erAllDoc: 'Todos sus hitos son hechos documentados.',
+    erGroup: function (n, v, d) { return 'El grupo guarda ' + n + ' publicaciones de esta era, con ' + v + ' interacciones.' + (d ? ' Su día más intenso: ' + d + '.' : ''); },
+    erShare: function (p, o) { return p + ' de lo guardado es contenido compartido de otras páginas' + (o ? '; en la otra era, ' + o + '.' : '.'); },
+    erFmtH: 'Qué se publicaba', erFmtSub: function (n, m) { return n + ' publicaciones guardadas en ' + m + ' meses (hasta 1.000 por mes).'; }, erToneH: function (n) { return 'Cómo se comentaba (' + n + ' comentarios)'; }, erMark: function (n) { return 'La marca naranja es «' + n + '».'; },
+    erWordsH: 'Palabras propias de la era', erWordsSub: 'Las que más la distinguen del resto del archivo. Toca una para buscarla.', erClockH: function (h) { return 'A qué hora se publicaba; el pico, de ' + h + ':00 a ' + (h + 1) + ':00'; }, erDaysH: 'Sus días más intensos', erTopH: 'Lo que más movió al grupo',
+    lifeList: 'Una por una',
     navTrip: 'Viaje', tmPlay: 'Reproducir', tmPause: 'Pausar', tmPrevL: 'Año anterior con hitos', tmNextL: 'Año siguiente con hitos', tmDialL: 'Año: arrastra la aguja o usa las flechas', tmTopicsL: 'Filtrar los hitos por tema', tmErasL: 'Saltar a una era', tmAll: 'Todos los temas',
     tmLegDot: 'un punto por hito, del color de su tema', tmLegGrp: 'actividad del grupo, mes a mes', tmLegVoz: 'aportes de la comunidad', tmGrp: 'hay datos del grupo',
     tmHitos: function (n, y) { return n + (n === 1 ? ' hito en ' : ' hitos en ') + y; }, tmNone: function (y) { return 'Ningún hito registrado en ' + y; }, tmOf: function (n, f) { return 'de ' + n + ' · ' + f; },
@@ -1270,7 +1583,7 @@ var AS = {
     grpTitle: 'El grupo Consejo Académico', grpSub: function (a, b, n, c) { return 'De ' + a + ' a ' + b + ': ' + n + ' publicaciones (las 1.000 con más interacción de cada mes) y ' + c + ' comentarios. Toca un mes, un día o un punto para abrirlo.'; },
     gfacts: { top: function (x, d) { return 'La publicación con más interacción: ' + x + ', ' + d + '.'; }, day: function (d, l) { return 'interacciones el ' + d + (l ? ' (' + l + ')' : '') + ', el día más intenso del grupo.'; }, share: function (a, pa, b) { return 'de lo más visto en ' + b + ' es contenido compartido de otras páginas; en ' + a + ', el ' + pa + '.'; }, laugh: 'de los comentarios se ríen en algún momento.' },
     gdHead: function (m) { return m.charAt(0).toUpperCase() + m.slice(1) + ', día por día'; }, gdHint: 'Toca otro mes arriba para cambiarlo; toca un día para abrirlo.',
-    cmSub: function (n, p) { return n + ' comentarios en ' + p + ' publicaciones (hasta 100 por publicación). Cada uno se clasifica con reglas simples: si etiqueta a alguien, si solo ríe, si pregunta, si tiene groserías y cuántas palabras tiene. No se publica ningún texto ni nombre.'; },
+    cmSub: function (n, p) { return n + ' comentarios en ' + p + ' publicaciones (hasta 100 por publicación). Cada uno se clasifica con reglas simples: si etiqueta a alguien, si solo ríe, si pregunta, si tiene groserías y cuántas palabras tiene.'; },
     cmk: { etiqueta: 'Etiquetan a alguien', breve: 'Respuestas cortas', opinion: 'Opinan (12 palabras o más)', pregunta: 'Preguntan', risa: 'Solo se ríen', insulto: 'Insultan o dicen groserías', otros: 'Otros: un punto para seguir, gracias, enlaces' },
     cmChange: 'Cambio', cmSpeed: function (a, pa, b) { return 'de los comentarios de ' + b + ' llegó en la primera hora; en ' + a + ', el ' + pa + '.'; },
     cmWords: function (a, wa, b) { return 'palabras por comentario en ' + b + '; en ' + a + ', ' + wa + '.'; }, cmVol: function (y, l, nl) { return 'comentarios en ' + y + ', el año con más conversación; en ' + l + ', ' + nl + '.'; },
@@ -1278,14 +1591,14 @@ var AS = {
     apTitle: 'Aportes de la comunidad', apSub: 'Historias, fotos, videos y documentos que manda la gente de la U. Todo pasa por una revisión antes de publicarse.', apCtaH: 'Contar algo de la historia', apHistH: 'Voces sobre la historia',
     apEmptyBoth: 'Todavía no hay aportes publicados. El primero puede ser el tuyo: algo que viste pasar en la U, o tu propia línea.',
     srcRows: { ev: 'Hitos de archivo y prensa', ofi: 'Versión oficial de la universidad', grupo: 'Grupo Consejo Académico', cm: 'Comentarios del grupo, analizados', docs: 'Documentos de sus administradores', otros: 'Otros perfiles públicos' },
-    footMethod: 'Del grupo se toman las 1.000 publicaciones con más interacción de cada mes y hasta 100 comentarios de cada una. Temas y tipos de comentario se asignan con reglas de palabras clave. Los autores aparecen como «Miembro del grupo», las etiquetas a personas se cambian por «[mención]» y se retiran teléfonos, correos y números de documento.',
+    footMethod: 'Del grupo se toman las 1.000 publicaciones con más interacción de cada mes y hasta 100 comentarios de cada una. Temas y tipos de comentario se asignan con reglas de palabras clave. Los autores aparecen como «Miembro del grupo», las etiquetas a personas se cambian por «[mención]» y se retiran teléfonos, correos y números de documento. Las respuestas a cada publicación se muestran sin nombres; no se muestran las que contienen insultos o acusaciones a personas. Las fotos y los videos no están en el archivo: cada publicación enlaza a Facebook.',
     dayPick: 'Elige un día en la U', dayGo: 'Ver ese día', kDay: 'Un día en la U', dayTry: 'Días intensos',
     wdays: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
     dayPrev: 'Día anterior', dayNext: 'Día siguiente', dayWeek: 'La semana alrededor', dayTalk: 'De qué se hablaba', dayTopics: 'Temas del día',
     dayPosts: function (n) { return n === 1 ? 'La publicación del día' : 'Las ' + n + ' publicaciones del día'; },
     dayEv: 'Hitos de ese día', dayRun: 'En curso ese día', dayMonth: 'Ese mes en la línea', dayBefore: 'Lo último que había pasado', dayAfter: 'Lo que vino después',
     daySame: function (dm) { return 'Otro ' + dm + ' en la historia'; }, dayVoces: 'Voces de ese día', dayRemember: '¿Recuerdas ese día? Cuéntalo',
-    dayRank: function (r, n) { return 'Fue el día ' + r + ' de ' + n + ' por interacción en el grupo.'; },
+    dayRank: function (r, n) { return 'Fue el día ' + fmt(r) + ' de ' + fmt(n) + ' por interacción en el grupo.'; },
     dayNoCover: function (a, b) { return 'El archivo tiene publicaciones del grupo de ' + a + ' a ' + b + '. Para este día te mostramos lo que dice la línea.'; },
     dayNoTop: 'Ninguna publicación de este día quedó entre las 1.000 con más interacción del mes.',
     dayLoading: 'Cargando las publicaciones del grupo de ese mes…', dayShown: function (a, b) { return 'Se muestran las ' + a + ' con más interacción de ' + b + '.'; },
@@ -1387,6 +1700,45 @@ var AS = {
     footFixT: 'Si apareces en algo y quieres corregirlo o retirarlo, escríbelo desde «Aportar». Todo se revisa antes de publicarse.'
   },
   en: {
+    navCal: 'Calendar', navEx: 'Explore', navEras: 'Eras', fmt: ['Text', 'Photo', 'Video', 'Shared'],
+    cmdH: 'Go to', cmdDay: function (d) { return 'Open ' + d; }, cmdMonth: function (m) { return 'Go to ' + m; }, cmdYear: function (y) { return 'Travel to ' + y; }, cmdCal: function (y) { return 'See the ' + y + ' calendar'; },
+    cmdEra: function (n) { return 'Analyse the era “' + n + '”'; }, cmdEx: function (q) { return 'Search “' + q + '” in every post'; }, cmdExSub: function (n) { return n + ' posts, 2017 to 2026'; },
+    cmdLucky: 'I’m feeling lucky', cmdLuckySub: 'A random day, milestone or post', cmdToday: 'On this day', cmdTodaySub: 'This same date, year by year', cmdQuiz: 'Guess the year', cmdQuizSub: 'Five milestones; move the needle to the year', cmdTour: function (n) { return 'Tour: ' + n; },
+    tourTitle: 'Tours', tourSub: 'An era or a topic, stop by stop. The needle moves by itself; the arrow keys work too.', tourStops: function (n) { return n + (n === 1 ? ' stop' : ' stops'); },
+    tourOf: function (n, i, k) { return 'Tour · ' + n + ' · stop ' + i + ' of ' + k; }, tourExit: 'Exit', tourPrev: 'Previous stop', tourNext: 'Next', tourDone: 'Finish', tourOpen: 'Open the full entry',
+    quizTag: 'Game', quizAsk: 'What year did it happen?', quizHow: 'Drag the orange needle to the year you think and check. Each year off costs 5 points.', quizCheck: 'Check', quizSee: 'See my score',
+    quizRound: function (i, n, s) { return 'Game · round ' + i + ' of ' + n + ' · ' + s + ' points'; }, quizRes: function (g, d, p) { return d === 0 ? 'Exactly right. You get ' + p + ' points.' : 'You said ' + g + ': ' + d + (d === 1 ? ' year' : ' years') + ' off. You get ' + p + ' points.'; },
+    quizEnd: function (s, m) { return s >= m * 0.8 ? 'You know the University’s history.' : s >= m * 0.5 ? 'Good start; the journey gives you the rest.' : 'Lots to discover: try a tour.'; }, quizLog: function (g, p) { return 'You said ' + g + ' · ' + p + ' points'; }, quizAgain: 'Play again', quizExit: 'Leave the game',
+    tmWordsY: function (y) { return 'Words of ' + y + ':'; }, tmWordsM: 'Words of the month:',
+    calTitle: 'Day by day', calLucky: 'A random day', calSub: function (y, g) { return g ? 'Each cell is a day of ' + y + '; the more it stands out, the more engagement in the group. Tap a day to open it, or move with the arrow keys.' : 'The group did not exist yet in ' + y + ': the calendar marks milestones with an exact date. Tap a day to open it.'; },
+    calPrevL: 'Previous year', calNextL: 'Next year', calStripL: 'Jump to a year', calLess: 'Less', calMore: 'More engagement', calEv: 'Day with a milestone', calNone: 'no saved posts',
+    calLoose: function (y) { return 'Milestones of ' + y + ' without an exact day'; }, calDay: function (n, v) { return n + ' saved posts and ' + v + ' interactions.'; }, calOpen: 'Open this day',
+    dayYears: function (d) { return d + ', year by year'; }, dayHoursH: function (h) { return 'Hour by hour; busiest from ' + h + ':00 to ' + (h + 1) + ':00'; }, dayMore: function (n) { return 'Show ' + n + ' more'; },
+    poFmt: 'Format', poPhoto: 'See the photo on Facebook', poVideo: 'Watch the video on Facebook', poOf: function (i, n, d) { return 'Post ' + i + ' of ' + n + ' on ' + d + ', in order'; }, poPrev: '← Previous', poNext: 'Next →', poDay: 'See the day',
+    hiloH: 'What people replied', hiloLoading: 'Loading the replies…', hiloErr: 'The replies could not be loaded. Try again in a moment.',
+    hiloCount: function (n, tot) { return n ? n + (n === 1 ? ' saved reply' : ' saved replies') + ' of ' + tot + ', without names.' : 'No reply with text was saved out of ' + tot + '.'; },
+    hiloHidden: function (n) { return n + (n === 1 ? ' is' : ' are') + ' not shown: insults or accusations against people.'; }, hiloTag: function (n) { return n + ' only tagged someone.'; },
+    agoNow: 'right away', agoMin: function (m) { return m + ' min later'; }, agoH: function (h) { return h + ' h later'; }, agoD: function (d) { return d === 1 ? 'a day later' : d + ' days later'; },
+    exTitle: 'Explore every post', exSub: function (n) { return 'Search a word across the group’s ' + n + ' saved posts, 2017 to 2026, and see when people talked about it. Filter by year, topic and format.'; },
+    exLabel: 'Search every post', exPh: 'One word or several: paro, matrícula cero, bloque D…', exGo: 'Search', exLucky: 'I’m feeling lucky',
+    exYearsL: 'Filter by year', exFmtL: 'Filter by format', exAllY: 'All years', exAllF: 'All formats', exNew: 'Newest', exOld: 'Oldest',
+    exIdle: 'Type something and search, or pick a filter. The first search reads the group’s 113 months (about 9 MB); after that it is instant.',
+    exScan: function (d, n, k) { return 'Reading ' + d + ' of ' + n + ' months… ' + k + ' matches.'; }, exDone: function (k, n, q) { return k + ' of ' + n + ' posts' + (q ? ' match “' + q + '”.' : ' with these filters.'); },
+    exInMonth: function (m, k) { return 'Showing the ' + k + ' from ' + m + '; tap the month again to clear it.'; }, exErr: function (n) { return n + (n === 1 ? ' month could not be read.' : ' months could not be read.'); },
+    exTrendH: 'When it was posted', exTrendSub: 'Matching posts, month by month. Tap a bar to see only that month.', exNone: 'Nothing matches. Try another word, drop the accents or use fewer filters.',
+    exWordH: function (w) { return '“' + w + '” over time'; }, exWordSub: function (n, p, c) { return 'It appears in ' + n + ' posts and comments.' + (p ? ' The month with most mentions: ' + p + ' (' + c + ').' : '') + ' Height is the share of each month’s texts that mention it.'; },
+    exWordNo: function (n) { return 'It is not among the group’s ' + n + ' most-used words, so there is no curve; the search still counts it in the posts.'; }, exRate: function (v) { return v + ' per 1,000 texts'; },
+    exSigH: 'The words of each year', exSigSub: 'The ones used most that year compared with the rest of the archive, in posts and comments. Tap one to search it.',
+    erTitle: 'The seven eras, side by side', erSub: 'The same measures for every era: how many milestones the archive holds, how often, what they are about and how well documented. Tap a heading to sort and an era to analyse it.',
+    erCEra: 'Era', erCYears: 'Years', erCEv: 'Milestones', erCPer: 'Milestones a year', erCDoc: 'Documented', erCTopic: 'Main topic', erCKeys: 'Key moments', erCPpl: 'People',
+    erPickA: 'Analyse', erPickB: 'Compare with', erNone: 'None', erPerL: 'milestones a year', erDocL: 'documented', erRead: 'Reading', erTopics: 'What its milestones are about', erYears: 'Year by year', erPpl: 'People of the era',
+    erDom: function (g, p) { return '“' + g + '” is its main topic: ' + p + ' of the milestones.'; }, erDense: function (a, b, more) { return a + ' milestones a year; the whole archive averages ' + b + '. This era is ' + (more ? 'busier' : 'quieter') + ' than average.'; },
+    erPeak: function (y, n) { return y + ' is its year with most milestones: ' + n + '.'; }, erCert: function (v, r) { return (v ? v + (v === 1 ? ' milestone is a version or allegation' : ' milestones are versions or allegations') : '') + (v && r ? ' and ' : '') + (r ? r + (r === 1 ? ' is an unconfirmed rumour' : ' are unconfirmed rumours') : '') + '.'; }, erAllDoc: 'All its milestones are documented facts.',
+    erGroup: function (n, v, d) { return 'The group keeps ' + n + ' posts from this era, with ' + v + ' interactions.' + (d ? ' Its most intense day: ' + d + '.' : ''); },
+    erShare: function (p, o) { return p + ' of what is saved is content shared from other pages' + (o ? '; in the other era, ' + o + '.' : '.'); },
+    erFmtH: 'What was posted', erFmtSub: function (n, m) { return n + ' saved posts over ' + m + ' months (up to 1,000 a month).'; }, erToneH: function (n) { return 'How people commented (' + n + ' comments)'; }, erMark: function (n) { return 'The orange mark is “' + n + '”.'; },
+    erWordsH: 'Words of the era', erWordsSub: 'The ones that set it apart from the rest of the archive. Tap one to search it.', erClockH: function (h) { return 'When people posted; the peak, ' + h + ':00 to ' + (h + 1) + ':00'; }, erDaysH: 'Its most intense days', erTopH: 'What moved the group most',
+    lifeList: 'One by one',
     navTrip: 'Journey', tmPlay: 'Play', tmPause: 'Pause', tmPrevL: 'Previous year with milestones', tmNextL: 'Next year with milestones', tmDialL: 'Year: drag the needle or use the arrow keys', tmTopicsL: 'Filter milestones by topic', tmErasL: 'Jump to an era', tmAll: 'All topics',
     tmLegDot: 'one dot per milestone, coloured by topic', tmLegGrp: 'group activity, month by month', tmLegVoz: 'community contributions', tmGrp: 'group data',
     tmHitos: function (n, y) { return n + (n === 1 ? ' milestone in ' : ' milestones in ') + y; }, tmNone: function (y) { return 'No milestones recorded in ' + y; }, tmOf: function (n, f) { return 'of ' + n + ' · ' + f; },
@@ -1418,14 +1770,14 @@ var AS = {
     apTitle: 'Community contributions', apSub: 'Stories, photos, videos and documents sent by people from the University. Everything is reviewed before it is published.', apCtaH: 'Tell something from its history', apHistH: 'Voices on the history',
     apEmptyBoth: 'No contributions published yet. The first could be yours: something you saw happen at the University, or your own line.',
     srcRows: { ev: 'Milestones from archives and the press', ofi: 'The university’s official version', grupo: 'Consejo Académico group', cm: 'Group comments, analysed', docs: 'Documents from its admins', otros: 'Other public profiles' },
-    footMethod: 'From the group we take the 1,000 most-engaged posts of each month and up to 100 comments on each. Topics and comment kinds are assigned by keyword rules. Authors appear as “Group member”, tagged people become “[mention]” and phone numbers, emails and ID numbers are removed.',
+    footMethod: 'From the group we take the 1,000 most-engaged posts of each month and up to 100 comments on each. Topics and comment kinds are assigned by keyword rules. Authors appear as “Group member”, tagged people become “[mention]” and phone numbers, emails and ID numbers are removed. Replies to each post are shown without names; those with insults or accusations against people are left out. Photos and videos are not in the archive: each post links to Facebook.',
     dayPick: 'Pick a day at the University', dayGo: 'See that day', kDay: 'A day at the University', dayTry: 'Intense days',
     wdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     dayPrev: 'Previous day', dayNext: 'Next day', dayWeek: 'The week around it', dayTalk: 'What people talked about', dayTopics: 'Topics that day',
     dayPosts: function (n) { return n === 1 ? 'The post of the day' : 'The ' + n + ' posts of the day'; },
     dayEv: 'Milestones that day', dayRun: 'Ongoing that day', dayMonth: 'That month on the timeline', dayBefore: 'The last thing that had happened', dayAfter: 'What came next',
     daySame: function (dm) { return 'Another ' + dm + ' in history'; }, dayVoces: 'Voices from that day', dayRemember: 'Do you remember that day? Tell it',
-    dayRank: function (r, n) { return 'Day ' + r + ' of ' + n + ' by engagement in the group.'; },
+    dayRank: function (r, n) { return 'Day ' + fmt(r) + ' of ' + fmt(n) + ' by engagement in the group.'; },
     dayNoCover: function (a, b) { return 'The archive has group posts from ' + a + ' to ' + b + '. For this day you see what the timeline says.'; },
     dayNoTop: 'No post from this day made the month’s 1,000 most-engaged.',
     dayLoading: 'Loading the group’s posts for that month…', dayShown: function (a, b) { return 'Showing the ' + a + ' most-engaged of ' + b + '.'; },
@@ -1588,16 +1940,14 @@ function rowPost(ym, r) {
   var p = { id: id, kind: 'po', src: 'grupo', dt: ym + '-' + r[1], y: +ym.slice(0, 4), lk: Math.max(0, +r[2] || 0), cm: Math.max(0, +r[3] || 0), k: KC[r[4]] || 'texto', tp: tp, g: TG[tp] || 'vida',
     url: 'https://www.facebook.com/groups/ConsejoAcademicoUnialtantico/permalink/' + r[0] + '/', au: 'Miembro del grupo', ua: 0, rk: 0 };
   if (r[4] === 3) p.sh = true;
+  if (typeof r[7] === 'string' && /^\d{5,25}$/.test(r[7])) p.fb = r[7];
   if (tx) { p.tx = tx; p.ti = tx.length > 90 ? tx.slice(0, 89).replace(/\s+\S*$/, '') + '…' : tx; }
   BY[id] = p; return p;
 }
 function loadMonth(ym) {
   if (GMON[ym]) return Promise.resolve(GMON[ym]);
   if (GMON_P[ym]) return GMON_P[ym];
-  if (!monthIn(ym) || !window.fetch) { GMON[ym] = []; return Promise.resolve([]); }
-  return (GMON_P[ym] = fetch('grupo/' + ym + '.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (rows) { GMON[ym] = (Array.isArray(rows) ? rows : []).slice(0, 1500).map(function (r) { return rowPost(ym, r); }).filter(Boolean); return GMON[ym]; })
-    .catch(function () { GMON[ym] = []; GMON[ym].err = true; return GMON[ym]; }));
+  return (GMON_P[ym] = loadRows(ym).then(function (R) { GMON[ym] = R.rows.map(function (r) { return rowPost(ym, r); }).filter(Boolean); if (R.err) GMON[ym].err = true; return GMON[ym]; }));
 }
 function dayPosts(ds) {
   var seen = Object.create(null), out = [];
@@ -1624,6 +1974,7 @@ function dayHtml(ds) {
   h.push('<h2 id="ptitle">' + esc(head) + '</h2>');
   h.push('<div class="btnrow"><button type="button" class="btn ghost"' + (validDay(dstr(dn - 1)) ? ' data-day="' + dstr(dn - 1) + '"' : ' disabled') + '>' + esc(t('dayPrev')) + '</button><button type="button" class="btn ghost"' + (validDay(dstr(dn + 1)) ? ' data-day="' + dstr(dn + 1) + '"' : ' disabled') + '>' + esc(t('dayNext')) + '</button><button type="button" class="btn ghost" data-goto="' + ds + '">' + esc(t('showOnLine')) + '</button></div>');
   h.push(weekStrip(ds));
+  h.push(dayHours(dayPosts(ds)));
   if (ps.length) {
     var words = dayWords(ps), tops = {}, tot = 0;
     ps.forEach(function (p) { tops[p.g] = (tops[p.g] || 0) + 1; tot++; });
@@ -1645,12 +1996,13 @@ function dayHtml(ds) {
   if (evs.length) h.push('<div><div class="mono muted">' + esc(t('dayEv')) + '</div>' + relRows(evs) + '</div>');
   if (run.length) h.push('<div><div class="mono muted">' + esc(t('dayRun')) + '</div>' + relRows(run) + '</div>');
   if (month.length) h.push('<div><div class="mono muted">' + esc(t('dayMonth')) + '</div>' + relRows(month) + '</div>');
-  if (ps.length || extra.length) h.push('<div><div class="mono muted">' + esc(t('dayPosts')(ps.length + extra.length)) + '</div>' + relRows(ps.slice(0, 30).concat(extra)) + (ps.length > 30 ? '<p class="hint">' + esc(t('dayShown')(30, ps.length)) + '</p>' : '') + '</div>');
+  h.push(dayList(ps, extra));
   if (prev || next) {
     var ctx = function (e, lbl, n) { return '<div class="box"><h4>' + esc(lbl) + ' <span class="muted" style="font-weight:400">' + esc(n) + '</span></h4>' + relRows([e]) + '</div>'; };
     h.push('<div class="boxes">' + (prev ? ctx(prev, t('dayBefore'), t('before')(spanLbl(dn - dnum(prev.dt)))) : '') + (next ? ctx(next, t('dayAfter'), t('after')(spanLbl(dnum(next.dt) - dn))) : '') + '</div>');
   }
   if (same.length) h.push('<div><div class="mono muted">' + esc(t('daySame')((+ds.slice(8)) + ' ' + MON[lang][+ds.slice(5, 7) - 1])) + '</div>' + relRows(same) + '</div>');
+  h.push(dayYears(ds));
   if (aps.length) h.push('<div><div class="mono muted">' + esc(t('dayVoces')) + '</div>' + relRows(aps) + '</div>');
   if (CAP.db) h.push('<div class="btnrow"><button type="button" class="btn ghost" data-aportar data-cuando="' + ds + '">' + esc(t('dayRemember')) + '</button></div>');
   return h.join('');
@@ -1663,6 +2015,7 @@ function syncDay(ds) {
 }
 function openDay(ds, from) {
   if (!validDay(ds)) { dayIn.focus(); return; }
+  if (CURDAY !== ds) { DAYF = null; DAYN = 30; }
   dayIn.value = ds; openItem('day:' + ds, from); dayOpen = true;
   if (+ds.slice(0, 4) !== TM.y || ds.slice(0, 7) !== TM.m) tmSet(+ds.slice(0, 4), ds.slice(0, 7));
 }
@@ -2540,6 +2893,589 @@ function copyExtra() {
 }
 initCaps();
 
+/* ---------- v12 · views, the command bar, tours and the year game ---------- */
+var X = D.x || {}, VIEWS = ['viaje', 'calendario', 'explorar', 'eras', 'personas', 'aportes'], VIEW = 'viaje';
+var fnorm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+var pfmt = function (p) { return p.sh ? 3 : p.k === 'foto' ? 1 : p.k === 'video' ? 2 : 0; };
+var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+var dec1 = function (v) { return v.toFixed(1).replace('.', lang === 'es' ? ',' : '.'); };
+
+/* one view at a time */
+function setView(v, keep, nohash) {
+  if (VIEWS.indexOf(v) < 0 || (v === 'aportes' && !CAP.db)) v = 'viaje';
+  VIEW = v;
+  VIEWS.forEach(function (k) { var el = document.getElementById(k); if (el) el.classList.toggle('off', k !== v); });
+  each('#nav a[data-view]', function (a) { var on = a.getAttribute('data-view') === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  navKeep();
+  if (v !== 'viaje') stopPlay();
+  if (v === 'viaje') drawDial(); else if (v === 'calendario') calBuild(); else if (v === 'explorar') exBuild(); else if (v === 'eras') erBuild(); else if (v === 'personas') lifeDraw();
+  if (!keep) window.scrollTo(0, 0);
+  if (!nohash) viewHash();
+}
+function viewHash() {
+  if (!panel.hidden) return;
+  var h = VIEW === 'viaje' ? (TM.m ? 'm' + TM.m : 'y' + TM.y) : VIEW === 'calendario' ? 'calendario-' + CAL.y : VIEW === 'eras' ? 'eras-' + ER.a : VIEW;
+  try { history.replaceState(null, '', '#' + h); } catch (e) {}
+}
+function goViaje() { if (VIEW !== 'viaje') setView('viaje', true); $('#viaje').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); }
+function routeHash(h) {
+  var m;
+  if ((m = /^m(\d{4})-(\d{2})$/.exec(h)) && GMY[m[1] + '-' + m[2]]) { setView('viaje', true, true); tmSet(+m[1], m[1] + '-' + m[2]); }
+  else if ((m = /^y(\d{4})$/.exec(h)) && +m[1] >= Y0 && +m[1] <= Y1) { setView('viaje', true, true); tmSet(+m[1]); }
+  else if ((m = /^d(\d{4}-\d{2}-\d{2})$/.exec(h)) && validDay(m[1])) openDay(m[1]);
+  else if ((m = /^calendario(?:-(\d{4}))?$/.exec(h))) { if (m[1] && +m[1] >= Y0 && +m[1] <= Y1) CAL.y = +m[1]; setView('calendario'); }
+  else if ((m = /^eras(?:-(e\d))?$/.exec(h))) { if (m[1] && ERAS.some(function (er) { return er.id === m[1]; })) ER.a = m[1]; setView('eras'); }
+  else if (VIEWS.indexOf(h) >= 0) setView(h);
+  else if (own(BY, h)) openItem(h);
+}
+$('#nav').addEventListener('click', function (e) { var a = e.target.closest('a[data-view]'); if (!a) return; e.preventDefault(); setView(a.getAttribute('data-view')); });
+window.addEventListener('hashchange', function () { routeHash((location.hash || '').slice(1)); });
+
+/* the month files, raw: the explorer scans them without building a post for every row */
+var RAWM = Object.create(null), RAWP = Object.create(null);
+function loadRows(ym) {
+  if (RAWM[ym]) return Promise.resolve(RAWM[ym]);
+  if (RAWP[ym]) return RAWP[ym];
+  if (!monthIn(ym) || !window.fetch) { RAWM[ym] = { rows: [] }; return Promise.resolve(RAWM[ym]); }
+  return (RAWP[ym] = fetch('grupo/' + ym + '.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rows) { RAWM[ym] = { rows: (Array.isArray(rows) ? rows : []).slice(0, 1500) }; return RAWM[ym]; })
+    .catch(function () { delete RAWP[ym]; return { rows: [], err: true }; }));
+}
+
+/* the command bar: a date, a year, an era, a word */
+function parseWhen(raw) {
+  var s = fnorm(raw).replace(/\b(de|del|el)\b|,/g, ' ').replace(/\s+/g, ' ').trim(), m;
+  var names = [S.es.months, S.en.months, MON.es, MON.en];
+  var mon = function (w) { w = w.replace(/\.$/, ''); for (var a = 0; a < names.length; a++) for (var i = 0; i < 12; i++) { var n = fnorm(names[a][i]); if (n === w || (a < 2 && w.length >= 3 && n.indexOf(w) === 0)) return i + 1; } return 0; };
+  var mk = function (y, mo, d) {
+    if (y < Y0 || y > Y1) return null; var o = { y: y };
+    if (mo) { if (mo < 1 || mo > 12) return null; o.m = y + '-' + (mo < 10 ? '0' : '') + mo; }
+    if (d) { var ds = o.m + '-' + (d < 10 ? '0' : '') + d; if (!validDay(ds)) return null; o.d = ds; }
+    return o;
+  };
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) return mk(+m[1], +m[2], +m[3]);
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s))) return mk(+m[3], +m[2], +m[1]);
+  if ((m = /^(\d{4})-(\d{1,2})$/.exec(s))) return mk(+m[1], +m[2]);
+  if ((m = /^(\d{4})$/.exec(s))) return mk(+m[1]);
+  if ((m = /^(\d{1,2}) ([a-z]+\.?) (\d{4})$/.exec(s)) && mon(m[2])) return mk(+m[3], mon(m[2]), +m[1]);
+  if ((m = /^([a-z]+\.?) (\d{1,2}) (\d{4})$/.exec(s)) && mon(m[1])) return mk(+m[3], mon(m[1]), +m[2]);
+  if ((m = /^([a-z]+\.?) (\d{4})$/.exec(s)) && mon(m[1])) return mk(+m[2], mon(m[1]));
+  return null;
+}
+function cmdHtml(raw) {
+  var qv = String(raw || '').trim(), w = parseWhen(qv), nq = fnorm(qv), a = [];
+  var act = function (attrs, label, sub) { a.push('<button type="button" class="cmd" ' + attrs + '><b>' + esc(label) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</button>'); };
+  if (w && w.d) act('data-day="' + w.d + '"', t('cmdDay')(dateLbl(w.d)), DAYV[w.d] ? t('tmInter')(fmt(DAYV[w.d])) : '');
+  if (w && w.m) act('data-year="' + w.y + '" data-ym="' + w.m + '" data-scroll', t('cmdMonth')(t('mname')(+w.m.slice(5) - 1, w.y)), GMY[w.m] ? t('tmInter')(fmt(GMY[w.m][2] + GMY[w.m][3])) : '');
+  if (w) { var ne = (EVY[w.y] || []).length; act('data-year="' + w.y + '" data-scroll', t('cmdYear')(w.y), ne + ' ' + t('one')(ne, 'ev')); act('data-cal="' + w.y + '"', t('cmdCal')(w.y), ''); }
+  if (!w && nq.length >= 3) ERAS.forEach(function (er) { if (fnorm(er.es + ' ' + er.en).indexOf(nq) >= 0) act('data-eraopen="' + er.id + '"', t('cmdEra')(er[lang]), er.a + '–' + er.b); });
+  if (!w && qv.length >= 2) act('data-exq="' + esc(qv) + '"', t('cmdEx')(qv), t('cmdExSub')(fmt(D.gtotal || 0)));
+  if (!qv) {
+    act('data-lucky', t('cmdLucky'), t('cmdLuckySub')); act('data-today', t('cmdToday'), t('cmdTodaySub'));
+    act('data-quiz', t('cmdQuiz'), t('cmdQuizSub'));
+    TOURS.slice(0, 3).forEach(function (tr) { act('data-tour="' + tr.id + '"', t('cmdTour')(tr.name()), t('tourStops')(tr.stops.length)); });
+  }
+  return a.length ? '<div class="mono muted">' + esc(t('cmdH')) + '</div><div class="cmds">' + a.join('') + '</div>' : '';
+}
+function lucky() {
+  var r = Math.random(), top;
+  if (r < 0.5 && DAYLIST.length) { top = DAYLIST.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, 400); openDay(top[Math.floor(Math.random() * top.length)].d); }
+  else if (r < 0.75) { top = EV.filter(function (e) { return !e.o; }); openItem(top[Math.floor(Math.random() * top.length)].id); }
+  else { top = GA.filter(function (p) { return p.tx && p.tx.length > 60; }); if (top.length) openItem(top[Math.floor(Math.random() * top.length)].id); else lucky(); }
+}
+function today() { var d = new Date(), md = '-' + String(d.getMonth() + 101).slice(1) + '-' + String(d.getDate() + 100).slice(1), y = CAL.y >= GY0 && CAL.y <= GY1 ? CAL.y : 2019; return validDay(y + md) ? y + md : y + '-02-28'; }
+document.addEventListener('click', function (e) {
+  if (!e.target.closest) return;
+  var b = e.target.closest('[data-cal],[data-eraopen],[data-exq],[data-lucky],[data-today],[data-quiz],[data-tour],[data-tourstep],[data-tourend],[data-quizgo]');
+  var inCmd = !!e.target.closest('#cmdActs');
+  if (b) {
+    if (!panel.hidden && !b.hasAttribute('data-tourstep')) closePanel();
+    if (b.hasAttribute('data-cal')) { CAL.y = +b.getAttribute('data-cal'); CAL.sel = ''; setView('calendario'); }
+    else if (b.hasAttribute('data-eraopen')) { ER.a = b.getAttribute('data-eraopen'); if (ER.b === ER.a) ER.b = ''; setView('eras'); }
+    else if (b.hasAttribute('data-exq')) exSearch(b.getAttribute('data-exq'));
+    else if (b.hasAttribute('data-lucky')) lucky();
+    else if (b.hasAttribute('data-today')) { var ds = today(); CAL.y = +ds.slice(0, 4); CAL.sel = ds; setView('calendario'); calFocus(ds); }
+    else if (b.hasAttribute('data-quiz')) quizStart();
+    else if (b.hasAttribute('data-tour')) tourStart(b.getAttribute('data-tour'));
+    else if (b.hasAttribute('data-tourstep')) tourStep(+b.getAttribute('data-tourstep'));
+    else if (b.hasAttribute('data-tourend')) tourEnd();
+    else if (b.hasAttribute('data-quizgo')) quizGo(b.getAttribute('data-quizgo'));
+  }
+  if (inCmd) closeSearch(true);
+});
+
+/* tours: an era or a topic, stop by stop */
+var TOURS = [], TOUR = null;
+function buildTours() {
+  TOURS = [];
+  var uniq = function (arr) { return arr.filter(function (e, i) { return e && arr.indexOf(e) === i; }); };
+  ERAS.forEach(function (er) {
+    var evs = EV.filter(function (e) { return !e.o && e.y >= er.a && e.y <= er.b; }); if (evs.length < 3) return;
+    var keys = evs.filter(function (e) { return KEYS[e.id]; }), rest = evs.filter(function (e) { return !KEYS[e.id]; }).sort(function (a, b) { return (LINK[b.id] || []).length - (LINK[a.id] || []).length; });
+    TOURS.push({ id: 'era-' + er.id, name: function () { return er[lang]; }, sub: er.a + '–' + er.b, stops: uniq(keys.concat([evs[0], evs[evs.length - 1]], rest)).slice(0, 9).sort(byDt) });
+  });
+  ['paro', 'conf', 'den', 'fin'].forEach(function (g) {
+    var evs = EV.filter(function (e) { return !e.o && e.g === g; }).sort(byDt);
+    if (evs.length >= 4) TOURS.push({ id: 'tema-' + g, g: g, name: function () { return gname(g); }, sub: evs[0].y + '–' + evs[evs.length - 1].y, stops: evs.slice(0, 14) });
+  });
+  $('#tourRow').innerHTML = TOURS.map(function (tr) {
+    return '<button type="button" class="tourcard" data-tour="' + tr.id + '"><span class="num">' + esc(tr.sub) + '</span><b>' + (tr.g ? '<i class="tdot" style="--c:' + gcol(tr.g) + '"></i>' : '') + esc(tr.name()) + '</b><span>' + esc(t('tourStops')(tr.stops.length)) + '</span></button>';
+  }).join('') + '<button type="button" class="tourcard game" data-quiz><span class="num">' + esc(t('quizTag')) + '</span><b>' + esc(t('cmdQuiz')) + '</b><span>' + esc(t('cmdQuizSub')) + '</span></button>';
+}
+function tourStart(id) {
+  var tr = TOURS.filter(function (x) { return x.id === id; })[0]; if (!tr) return;
+  quizEnd(true); TOUR = { t: tr, i: 0 }; TM.f = null; TM.key = false;
+  if (VIEW !== 'viaje') setView('viaje', true);
+  $('#viaje').classList.add('touron'); tmFilters(); drawDial(); tourShow(true);
+}
+function tourShow(scroll) {
+  if (!TOUR) return;
+  var tr = TOUR.t, e = tr.stops[TOUR.i], last = TOUR.i === tr.stops.length - 1, bar = $('#tourBar');
+  var ym = inGroup(e.y) && /^[dm]$/.test(evPrec(e)) && GMY[e.dt.slice(0, 7)] ? e.dt.slice(0, 7) : '';
+  stopPlay(); tmSet(e.y, ym);
+  bar.innerHTML = '<div class="tbhead"><span class="mono muted">' + esc(t('tourOf')(tr.name(), TOUR.i + 1, tr.stops.length)) + '</span><button type="button" class="linkbtn" data-tourend>' + esc(t('tourExit')) + '</button></div>' +
+    '<div class="tbprog" aria-hidden="true">' + tr.stops.map(function (s, i) { return '<i class="' + (i <= TOUR.i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<span class="num">' + esc(evDate(e)) + '</span><h3>' + evMark(e) + ' ' + esc(evTitle(e)) + '</h3><p>' + esc(evStory(e)) + '</p>' +
+    '<div class="btnrow"><button type="button" class="pill icon" data-tourstep="-1" aria-label="' + esc(t('tourPrev')) + '"' + (TOUR.i ? '' : ' disabled') + '><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>' +
+    (last ? '<button type="button" class="btn" data-tourend>' + esc(t('tourDone')) + '</button>' : '<button type="button" class="btn" data-tourstep="1">' + esc(t('tourNext')) + '</button>') +
+    '<button type="button" class="btn ghost" data-open="' + e.id + '">' + esc(t('tourOpen')) + '</button></div>';
+  bar.hidden = false;
+  each('#tmLeft .tmrow', function (r) { r.classList.toggle('on', r.getAttribute('data-open') === e.id); });
+  if (scroll) window.scrollTo(0, 0);
+}
+function tourStep(d) { if (!TOUR) return; var n = TOUR.i + d; if (n < 0 || n >= TOUR.t.stops.length) return; TOUR.i = n; tourShow(false); }
+function tourEnd() { if (TOUR) drawDial(); TOUR = null; $('#viaje').classList.remove('touron'); $('#tourBar').hidden = true; each('#tmLeft .tmrow.on', function (r) { r.classList.remove('on'); }); }
+
+/* the year game: drag the needle to the year you think it happened */
+var QZ = null;
+function quizStart() {
+  var pool = EV.filter(function (e) { return !e.o && /^(acad|gob|fin|vida)$/.test(e.g); }), qs = [];
+  while (qs.length < 5 && pool.length) qs.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  tourEnd(); QZ = { qs: qs, i: 0, score: 0, st: 'ask', log: [] }; TM.f = null; TM.key = false;
+  if (VIEW !== 'viaje') setView('viaje', true);
+  tmFilters(); drawDial(); $('#viaje').classList.add('quizon'); stopPlay(); tmSet(1983); quizShow();
+  window.scrollTo(0, 0);
+}
+function quizShow() {
+  if (!QZ) return;
+  var el = $('#quiz'), e = QZ.qs[QZ.i], h;
+  if (QZ.st === 'end') {
+    var max = QZ.qs.length * 100;
+    h = '<span class="mono muted">' + esc(t('quizTag')) + '</span><p class="qzbig dot">' + QZ.score + ' / ' + max + '</p><h3>' + esc(t('quizEnd')(QZ.score, max)) + '</h3>' +
+      '<div class="qzlog">' + QZ.log.map(function (l) { return '<button type="button" class="tmrow" data-open="' + l.e.id + '"><span class="num">' + l.e.y + '</span><span class="tmw">' + evMark(l.e) + '<span><b>' + esc(evTitle(l.e)) + '</b><em>' + esc(t('quizLog')(l.g, l.p)) + '</em></span></span></button>'; }).join('') + '</div>' +
+      '<div class="btnrow"><button type="button" class="btn" data-quiz>' + esc(t('quizAgain')) + '</button><button type="button" class="btn ghost" data-quizgo="exit">' + esc(t('quizExit')) + '</button></div>';
+  } else {
+    h = '<div class="tbhead"><span class="mono muted">' + esc(t('quizRound')(QZ.i + 1, QZ.qs.length, QZ.score)) + '</span><button type="button" class="linkbtn" data-quizgo="exit">' + esc(t('quizExit')) + '</button></div>' +
+      '<h3>' + esc(t('quizAsk')) + '</h3><p class="qztitle">' + esc(evTitle(e)) + '</p><span class="cnts"><span><i class="tdot" style="--c:' + gcol(e.g) + ';vertical-align:-1px;margin-right:6px"></i>' + esc(gname(e.g)) + '</span></span>';
+    if (QZ.st === 'ask') h += '<p class="hint">' + esc(t('quizHow')) + '</p><div class="btnrow"><button type="button" class="btn" data-quizgo="check">' + esc(t('quizCheck')) + ' <span class="num" id="qzYear">' + TM.y + '</span></button></div>';
+    else { var l = QZ.log[QZ.log.length - 1]; h += '<p class="qzres"><b class="num">' + e.y + '</b> ' + esc(t('quizRes')(l.g, Math.abs(l.g - e.y), l.p)) + '</p><p class="hint">' + esc(evStory(e)) + '</p><div class="btnrow"><button type="button" class="btn" data-quizgo="next">' + esc(QZ.i === QZ.qs.length - 1 ? t('quizSee') : t('tourNext')) + '</button><button type="button" class="btn ghost" data-open="' + e.id + '">' + esc(t('tourOpen')) + '</button></div>'; }
+  }
+  el.innerHTML = h; el.hidden = false;
+}
+function quizGo(a) {
+  if (!QZ) return;
+  if (a === 'exit') return quizEnd();
+  if (a === 'check' && QZ.st === 'ask') { var e = QZ.qs[QZ.i], g = TM.y, p = Math.max(0, 100 - Math.abs(g - e.y) * 5); QZ.score += p; QZ.log.push({ e: e, g: g, p: p }); QZ.st = 'res'; tmSet(e.y); quizShow(); }
+  else if (a === 'next' && QZ.st === 'res') { if (QZ.i === QZ.qs.length - 1) QZ.st = 'end'; else { QZ.i++; QZ.st = 'ask'; } quizShow(); }
+}
+function quizEnd(quiet) { if (!QZ) return; QZ = null; $('#quiz').hidden = true; $('#viaje').classList.remove('quizon'); if (!quiet) { drawDial(); tmRender(); } }
+function xAfterYear() { var q = $('#qzYear'); if (q && QZ && QZ.st === 'ask') q.textContent = TM.y; lifeNeedle(); }
+
+document.addEventListener('keydown', function (e) {
+  var el = document.activeElement, tag = el && el.tagName || '';
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); if (sheet.hidden) openSearch(); return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  var d = e.key === 'ArrowRight' ? 1 : -1;
+  if (!panel.hidden && CURDAY) { var n = dstr(dnum(CURDAY) + d); if (validDay(n)) { e.preventDefault(); openDay(n); } }
+  else if (panel.hidden && sbox.hidden && sheet.hidden && TOUR && VIEW === 'viaje' && el !== dial) { e.preventDefault(); tourStep(d); }
+});
+
+/* small pieces the journey view borrows */
+TM.fmt = -1;
+function sigLine(label, ws) { if (!ws || !ws.length) return ''; return '<p class="tmsig">' + esc(label) + ' ' + ws.slice(0, 6).map(function (w) { var s = Array.isArray(w) ? w[0] : w; return '<button type="button" class="linkbtn" data-exq="' + esc(s) + '">' + esc(s) + '</button>'; }).join(', ') + '</p>'; }
+function fmtLead(p) { var k = pfmt(p); return k ? t('fmt')[k] + ' · ' : ''; }
+function tmFmtChips(ym) {
+  var c = X.fmtM && X.fmtM[ym]; if (!c) return '';
+  var F = t('fmt'), n = c[0] + c[1] + c[2] + c[3];
+  return '<div class="tmchips" id="tmFmt"><button type="button" class="tchip" data-tmf="-1" aria-pressed="' + (TM.fmt < 0) + '">' + esc(t('all')) + ' <span class="num">' + fmt(n) + '</span></button>' + c.map(function (v, i) { return v ? '<button type="button" class="tchip" data-tmf="' + i + '" aria-pressed="' + (TM.fmt === i) + '">' + esc(F[i]) + ' <span class="num">' + fmt(v) + '</span></button>' : ''; }).join('') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-tmf],[data-pf]'); if (!b) return;
+  if (b.hasAttribute('data-tmf')) { TM.fmt = +b.getAttribute('data-tmf'); TM.n = 10; each('#tmFmt [data-tmf]', function (c) { c.setAttribute('aria-pressed', +c.getAttribute('data-tmf') === TM.fmt); }); tmPosts(); }
+  else lifeDraw();
+});
+function xRender() { buildTours(); if (TOUR) tourShow(false); if (QZ) quizShow(); if (VIEW === 'calendario') calBuild(); else if (VIEW === 'explorar') exBuild(); else if (VIEW === 'eras') erBuild(); else if (VIEW === 'personas') lifeDraw(); }
+
+/* ---------- v12 · the calendar: every day of a year, and what the day and post panels gained ---------- */
+var CAL = { y: 2019, sel: '', evd: {} };
+function calLevels(y) {
+  var vs = [], k = y + '-';
+  if (D.gday) for (var d in D.gday) if (d.indexOf(k) === 0 && D.gday[d][1]) vs.push(D.gday[d][1]);
+  vs.sort(function (a, b) { return a - b; });
+  var qt = function (p) { return vs.length ? vs[Math.min(vs.length - 1, Math.floor(p * vs.length))] : Infinity; };
+  return [qt(0.5), qt(0.8), qt(0.95)];
+}
+function calLabel(ds) {
+  var g = D.gday && D.gday[ds], ev = CAL.evd[ds];
+  return dateLbl(ds) + ': ' + (g ? t('tmInter')(fmt(g[1])) : t('calNone')) + (PEAK[ds] ? ' · ' + PEAK[ds][lang === 'es' ? 0 : 1] : ev ? ' · ' + evTitle(ev[0]) : '');
+}
+function calBuild() {
+  var y = CAL.y, lv = calLevels(y), evd = {}, loose = [], wd = t('wdays'), head = '', h = [], best = '', bv = -1;
+  EV.forEach(function (e) { if (e.o || e.y !== y) return; if (evPrec(e) === 'd') { var k = e.dt.slice(0, 10); (evd[k] = evd[k] || []).push(e); } else loose.push(e); });
+  CAL.evd = evd;
+  $('#calSub').textContent = t('calSub')(y, inGroup(y));
+  $('#calYear').textContent = y; $('#calPrev').disabled = y <= Y0; $('#calNext').disabled = y >= Y1;
+  $('#calPrev').setAttribute('aria-label', t('calPrevL')); $('#calNext').setAttribute('aria-label', t('calNextL'));
+  var mxE = 1; for (var yy = Y0; yy <= Y1; yy++) mxE = Math.max(mxE, (EVY[yy] || []).length);
+  var strip = ''; for (yy = Y0; yy <= Y1; yy++) { var ne = (EVY[yy] || []).length; strip += '<button type="button" data-cal="' + yy + '" class="' + (yy === y ? 'on' : '') + (inGroup(yy) ? ' g' : '') + '" aria-label="' + yy + ': ' + ne + ' ' + esc(t('one')(ne, 'ev')) + '" title="' + yy + '"><i style="height:' + (ne ? Math.max(12, 100 * ne / mxE) : 4) + '%"></i></button>'; }
+  $('#calStrip').innerHTML = strip; $('#calStrip').setAttribute('aria-label', t('calStripL'));
+  for (var i = 1; i <= 7; i++) head += '<span>' + esc(wd[i % 7].charAt(0).toUpperCase()) + '</span>';
+  for (var m = 0; m < 12; m++) {
+    var ym = ymOf(y, m), nd = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, cells = '';
+    for (var k2 = 0; k2 < first; k2++) cells += '<i></i>';
+    for (var d = 1; d <= nd; d++) {
+      var ds = ym + '-' + (d < 10 ? '0' : '') + d, g = D.gday && D.gday[ds], v = g ? g[1] : 0, l = !v ? 0 : v >= lv[2] ? 4 : v >= lv[1] ? 3 : v >= lv[0] ? 2 : 1, ev = evd[ds];
+      if (v > bv) { bv = v; best = ds; }
+      cells += '<button type="button" class="cd l' + l + (ev ? ' ev' : '') + '" data-cday="' + ds + '" tabindex="-1"' + (ev ? ' style="--c:' + gcol(ev[0].g) + '"' : '') + ' aria-label="' + esc(calLabel(ds)) + '">' + d + '</button>';
+    }
+    var gm = GMY[ym], mn = capf(t('months')[m]);
+    h.push('<div class="cm"><div class="cmh">' + (gm ? '<button type="button" class="linkbtn" data-year="' + y + '" data-ym="' + ym + '">' + esc(mn) + '</button><span class="num">' + fmt(gm[2] + gm[3]) + '</span>' : '<b>' + esc(mn) + '</b>') + '</div><div class="cw" aria-hidden="true">' + head + '</div><div class="cg">' + cells + '</div></div>');
+  }
+  $('#calGrid').innerHTML = h.join('');
+  $('#calLeg').innerHTML = '<span>' + esc(t('calLess')) + '</span><i class="cd l0"></i><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><i class="cd l4"></i><span>' + esc(t('calMore')) + '</span><span class="calevl"><i class="cd l0 ev" style="--c:var(--t-paro)"></i>' + esc(t('calEv')) + '</span>';
+  $('#calLoose').innerHTML = loose.length ? '<h3 class="apsub">' + esc(t('calLoose')(y)) + '</h3>' + loose.map(function (e) { return tmRow(e, evDate(e), gname(e.g), evMark(e), certMark(e.cert, 12)); }).join('') : '';
+  if (!CAL.sel || CAL.sel.slice(0, 4) !== String(y)) CAL.sel = Object.keys(evd).sort()[0] && bv <= 0 ? Object.keys(evd).sort()[0] : (best || y + '-01-01');
+  calMark(CAL.sel);
+}
+function calMark(ds) {
+  CAL.sel = ds;
+  each('#calGrid .cd', function (c) { var on = c.getAttribute('data-cday') === ds; c.classList.toggle('sel', on); c.tabIndex = on ? 0 : -1; });
+  calSide(ds);
+}
+function calFocus(ds) { calMark(ds); var c = $('#calGrid .cd[data-cday="' + ds + '"]'); if (c) c.focus({ preventScroll: false }); }
+function calSide(ds) {
+  var el = $('#calSide'), g = D.gday && D.gday[ds], evs = CAL.evd[ds] || [], y = +ds.slice(0, 4), h = [];
+  h.push('<span class="pdate dot">' + esc(dateLbl(ds)) + '</span><span class="cnts"><span>' + esc(capf(t('wdays')[new Date(dnum(ds) * 864e5).getUTCDay()])) + '</span><span>' + esc(eraOf(y)[lang]) + '</span></span>');
+  if (PEAK[ds]) h.push('<h3>' + esc(PEAK[ds][lang === 'es' ? 0 : 1]) + '</h3>');
+  if (evs.length) h.push(evs.map(function (e) { return tmRow(e, evDate(e), gname(e.g), evMark(e)); }).join(''));
+  h.push('<p class="hint">' + esc(g ? t('calDay')(fmt(g[0]), fmt(g[1])) + (DAYRANK[ds] ? ' ' + t('dayRank')(DAYRANK[ds], DAYLIST.length) : '') : inGroup(y) ? t('calNone') + '.' : t('tmBefore')) + '</p>');
+  h.push(dayYears(ds));
+  h.push('<div class="btnrow"><button type="button" class="btn" data-day="' + ds + '">' + esc(t('calOpen')) + '</button></div>');
+  el.innerHTML = h.join('');
+}
+$('#calGrid').addEventListener('click', function (e) { var c = e.target.closest('[data-cday]'); if (!c) return; var ds = c.getAttribute('data-cday'); calMark(ds); openDay(ds, c); });
+$('#calGrid').addEventListener('pointerover', function (e) { var c = e.target.closest('[data-cday]'); if (c && e.pointerType === 'mouse') calSide(c.getAttribute('data-cday')); });
+$('#calGrid').addEventListener('pointerleave', function () { if (CAL.sel) calSide(CAL.sel); });
+$('#calGrid').addEventListener('focusin', function (e) { var c = e.target.closest('[data-cday]'); if (c) calMark(c.getAttribute('data-cday')); });
+$('#calGrid').addEventListener('keydown', function (e) {
+  var c = e.target.closest('[data-cday]'), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!c || !d) return;
+  var n = dstr(dnum(c.getAttribute('data-cday')) + d); if (!validDay(n)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (+n.slice(0, 4) !== CAL.y) { CAL.y = +n.slice(0, 4); CAL.sel = n; calBuild(); viewHash(); }
+  calFocus(n);
+});
+$('#calPrev').addEventListener('click', function () { if (CAL.y > Y0) { CAL.y--; CAL.sel = ''; calBuild(); viewHash(); } });
+$('#calNext').addEventListener('click', function () { if (CAL.y < Y1) { CAL.y++; CAL.sel = ''; calBuild(); viewHash(); } });
+$('#calLucky').addEventListener('click', function () { var top = DAYLIST.filter(function (d) { return d.v > 0; }); if (!top.length) return; var ds = top[Math.floor(Math.random() * top.length)].d; CAL.y = +ds.slice(0, 4); CAL.sel = ds; calBuild(); viewHash(); calFocus(ds); });
+
+/* the same calendar date across the years of the group */
+function dayYears(ds) {
+  var rows = [], mx = 1, cur = ds.slice(0, 4);
+  for (var y = GY0; y <= GY1; y++) { var d2 = y + ds.slice(4); if (!validDay(d2)) continue; var v = DAYV[d2] || 0; if (v > mx) mx = v; rows.push({ d: d2, y: y, v: v }); }
+  if (!rows.some(function (r) { return r.v > 0; })) return '';
+  return '<div><div class="mono muted">' + esc(t('dayYears')((+ds.slice(8)) + ' ' + MON[lang][+ds.slice(5, 7) - 1])) + '</div><div class="dyr">' + rows.map(function (r) {
+    var lab = PEAK[r.d] ? PEAK[r.d][lang === 'es' ? 0 : 1] : '';
+    return '<button type="button" data-day="' + r.d + '"' + (String(r.y) === cur ? ' aria-current="date"' : '') + (r.v ? '' : ' disabled') + '><span class="num">' + r.y + '</span><span class="dyb"><i style="width:' + (r.v ? Math.max(2, 100 * r.v / mx) : 0).toFixed(1) + '%"></i></span><span class="num">' + (r.v ? fmt(r.v) : '—') + '</span>' + (lab ? '<em>' + esc(lab) + '</em>' : '') + '</button>';
+  }).join('') + '</div></div>';
+}
+/* a day, hour by hour */
+function dayHours(ps) {
+  if (ps.length < 4) return '';
+  var hs = new Array(24).fill(0), mx = 1; ps.forEach(function (p) { var hr = +String(p.dt).slice(11, 13); if (hr >= 0 && hr < 24) hs[hr]++; });
+  hs.forEach(function (v) { if (v > mx) mx = v; });
+  var pk = hs.indexOf(mx);
+  return '<div><div class="mono muted">' + esc(t('dayHoursH')(pk)) + '</div><div class="dhr" role="img" aria-label="' + esc(t('dayHoursH')(pk)) + '">' + hs.map(function (v, i) { return '<span title="' + i + ' h: ' + v + '"><i style="height:' + (v ? Math.max(6, 100 * v / mx) : 0).toFixed(0) + '%"' + (i === pk ? ' class="pk"' : '') + '></i></span>'; }).join('') + '</div><div class="tmdax"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>';
+}
+/* the day's posts, by format, as many as you ask for */
+var DAYF = null, DAYN = 30;
+function dayList(ps, extra) {
+  if (!ps.length && !extra.length) return '';
+  var c = [0, 0, 0, 0], F = t('fmt'); ps.forEach(function (p) { c[pfmt(p)]++; });
+  var list = DAYF == null ? ps : ps.filter(function (p) { return pfmt(p) === DAYF; });
+  var chips = ps.length > 3 ? '<div class="tmchips"><button type="button" class="tchip" data-dayf="" aria-pressed="' + (DAYF == null) + '">' + esc(t('all')) + ' <span class="num">' + ps.length + '</span></button>' + c.map(function (n, i) { return n ? '<button type="button" class="tchip" data-dayf="' + i + '" aria-pressed="' + (DAYF === i) + '">' + esc(F[i]) + ' <span class="num">' + n + '</span></button>' : ''; }).join('') + '</div>' : '';
+  return '<div><div class="mono muted">' + esc(t('dayPosts')(ps.length + extra.length)) + '</div>' + chips + relRows(list.slice(0, DAYN).concat(DAYF == null ? extra : [])) +
+    (list.length > DAYN ? '<button type="button" class="btn ghost" data-daymore style="margin-top:12px">' + esc(t('dayMore')(list.length - DAYN)) + '</button>' : '') + '</div>';
+}
+function reDay() { if (!CURDAY || panel.hidden) return; var pb = $('#pbody'), st = pb.scrollTop; pb.innerHTML = dayHtml(CURDAY); pb.scrollTop = st; }
+$('#pbody').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-dayf],[data-daymore],[data-hilomore]'); if (!b) return;
+  if (b.hasAttribute('data-dayf')) { var v = b.getAttribute('data-dayf'); DAYF = v === '' ? null : +v; DAYN = 30; reDay(); }
+  else if (b.hasAttribute('data-daymore')) { DAYN += 60; reDay(); }
+  else if (HILO.x) { HILO.n += 40; hiloPaint(); }
+});
+
+/* a post: its format and photo, its place in the day, and what people replied */
+var THR = Object.create(null), HILO = { x: null, th: null, n: 12 }, PCUR = null;
+function postExtras(x) {
+  if (x.src !== 'grupo' || !/^g\d{5,25}$/.test(x.id)) return '';
+  var k = pfmt(x), pid = x.id.slice(1), h = [];
+  h.push('<div class="pfmt"><span class="mono muted">' + esc(t('poFmt')) + '</span><span>' + esc(t('fmt')[k]) + '</span>' +
+    (k === 1 && /^\d{5,25}$/.test(x.fb || '') ? '<a class="linkbtn" href="https://www.facebook.com/photo.php?fbid=' + x.fb + '&amp;set=gm.' + pid + '" target="_blank" rel="noopener noreferrer">' + esc(t('poPhoto')) + '</a>' : '') +
+    (k === 2 && x.url ? '<a class="linkbtn" href="' + esc(safeHref(x.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('poVideo')) + '</a>' : '') + '</div>');
+  h.push('<div id="poNav"></div>');
+  if (X.hilos && X.hilos[x.dt.slice(0, 7)] && x.cm > 0) h.push('<div id="hilo"><div class="mono muted">' + esc(t('hiloH')) + '</div><p class="hint" role="status">' + esc(t('hiloLoading')) + '</p></div>');
+  return h.join('');
+}
+function thrFile(ym, pid) { var parts = +X.hilos[ym] || 1, mod = 0; if (parts > 1) for (var i = 0; i < pid.length; i++) mod = (mod * 10 + (pid.charCodeAt(i) - 48)) % parts; return 'hilos/' + ym + (parts > 1 ? '-' + mod : '') + '.json'; }
+function postAfter(x) {
+  HILO.x = null; PCUR = x;
+  if (x.src !== 'grupo' || !x.dt) return;
+  var ym = x.dt.slice(0, 7), ds = x.dt.slice(0, 10), pid = x.id.slice(1);
+  loadMonth(ym).then(function () {
+    var el = $('#poNav'); if (!el || panel.hidden || PCUR !== x) return;
+    var list = dayPosts(ds).slice().sort(byDt), i = list.indexOf(x); if (i < 0 || list.length < 2) return;
+    el.innerHTML = '<div class="mono muted">' + esc(t('poOf')(i + 1, list.length, dateLbl(ds))) + '</div><div class="btnrow"><button type="button" class="btn ghost"' + (i ? ' data-open="' + list[i - 1].id + '"' : ' disabled') + '>' + esc(t('poPrev')) + '</button><button type="button" class="btn ghost"' + (i < list.length - 1 ? ' data-open="' + list[i + 1].id + '"' : ' disabled') + '>' + esc(t('poNext')) + '</button><button type="button" class="btn ghost" data-day="' + ds + '">' + esc(t('poDay')) + '</button></div>';
+  });
+  if (!X.hilos || !X.hilos[ym] || !(x.cm > 0) || !window.fetch) return;
+  var f = thrFile(ym, pid);
+  if (!THR[f]) THR[f] = fetch(f, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { delete THR[f]; return null; });
+  HILO.x = x; HILO.th = null; HILO.n = 12;
+  THR[f].then(function (o) { if (HILO.x !== x) return; HILO.th = o ? (own(o, pid) && Array.isArray(o[pid]) ? o[pid] : [0, 0]) : false; hiloPaint(); });
+}
+function ago(m) { return m < 0 ? '' : m < 1 ? t('agoNow') : m < 60 ? t('agoMin')(m) : m < 1440 ? t('agoH')(Math.round(m / 60)) : t('agoD')(Math.round(m / 1440)); }
+function hiloPaint() {
+  var el = $('#hilo'), x = HILO.x, th = HILO.th; if (!el || !x || th == null) return;
+  if (th === false) { el.innerHTML = '<div class="mono muted">' + esc(t('hiloH')) + '</div><p class="hint">' + esc(t('hiloErr')) + '</p>'; return; }
+  var hidden = +th[0] || 0, tag = +th[1] || 0, cs = th.slice(2).filter(function (c) { return Array.isArray(c) && typeof c[1] === 'string'; }), h = [];
+  h.push('<div class="mono muted">' + esc(t('hiloH')) + '</div><p class="hint">' + esc(t('hiloCount')(cs.length, x.cm)) + (hidden ? ' ' + esc(t('hiloHidden')(hidden)) : '') + (tag ? ' ' + esc(t('hiloTag')(tag)) : '') + '</p>');
+  h.push(cs.slice(0, HILO.n).map(function (c) { return '<div class="cmt"><span class="num">' + esc(ago(+c[0])) + '</span><p>' + esc(c[1].slice(0, 700)).replace(/\[mención\]/g, '<span class="muted">@…</span>') + '</p></div>'; }).join(''));
+  if (cs.length > HILO.n) h.push('<button type="button" class="btn ghost" data-hilomore style="margin-top:12px">' + esc(t('dayMore')(cs.length - HILO.n)) + '</button>');
+  el.innerHTML = h.join('');
+}
+
+/* ---------- v12 · the explorer (every post, every month), the eras side by side, and the lifelines ---------- */
+var EX = { q: '', years: {}, tp: '', f: -1, sort: 'i', n: 20, m: '', token: 0, res: [], hist: {}, done: 0, total: 0, last: 0, live: false, built: false, ran: false };
+var WORDS = null, WORDP = null;
+var EXG = ['gob', 'paro', 'acad', 'fin', 'vida'];
+function loadWords() {
+  if (WORDS) return Promise.resolve(WORDS);
+  return WORDP || (WORDP = fetch('words.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (o) { if (!o || !Array.isArray(o.months) || !Array.isArray(o.texts) || !o.w) throw new Error('shape'); WORDS = o; return o; }).catch(function () { WORDP = null; return null; }));
+}
+function wordSeries(w) { var s = WORDS && own(WORDS.w, w) ? WORDS.w[w] : null; return typeof s === 'string' ? s.split(',').map(function (v) { return +v || 0; }) : null; }
+/* a strip of bars, one per month of the group; a tap narrows the list to that month */
+function monthStrip(vals, label) {
+  var ms = D.gm.map(function (m) { return m[0]; }), mx = 1, h = '', ax = '', seen = {}, starts = [];
+  ms.forEach(function (ym) { if ((vals[ym] || 0) > mx) mx = vals[ym]; });
+  ms.forEach(function (ym, i) {
+    var v = vals[ym] || 0, y = ym.slice(0, 4);
+    h += '<button type="button" data-xm="' + ym + '" class="' + (EX.m === ym ? 'sel' : '') + '" aria-label="' + esc(mlbl(ym) + ': ' + label(v)) + '" title="' + esc(mlbl(ym) + ': ' + label(v)) + '"' + (v ? '' : ' tabindex="-1"') + '><i style="height:' + (v ? Math.max(3, 100 * v / mx) : 0).toFixed(1) + '%"></i></button>';
+    if (!seen[y]) { seen[y] = 1; starts.push([i, y]); }
+  });
+  starts.forEach(function (s, k) {
+    var nx = starts[k + 1]; if (nx && nx[0] - s[0] < 9) return;
+    ax += '<span style="left:' + (100 * s[0] / ms.length).toFixed(2) + '%">’' + s[1].slice(2) + '</span>';
+  });
+  return '<div class="mstrip">' + h + '</div><div class="mstax" aria-hidden="true">' + ax + '</div>';
+}
+function exBuild() {
+  var F = t('fmt');
+  $('#exSub').textContent = t('exSub')(fmt(D.gtotal || 0));
+  $('#exQ').placeholder = t('exPh');
+  $('#exYears').setAttribute('aria-label', t('exYearsL')); $('#exTopics').setAttribute('aria-label', t('tmTopicsL')); $('#exFmt').setAttribute('aria-label', t('exFmtL')); $('#exSort').setAttribute('aria-label', t('tmSortL'));
+  var ys = []; for (var y = GY0; y <= GY1; y++) ys.push(y);
+  var anyY = Object.keys(EX.years).length > 0;
+  $('#exYears').innerHTML = '<button type="button" class="tchip" data-exy="" aria-pressed="' + !anyY + '">' + esc(t('exAllY')) + '</button>' + ys.map(function (yy) { return '<button type="button" class="tchip" data-exy="' + yy + '" aria-pressed="' + !!EX.years[yy] + '"><span class="num">' + yy + '</span></button>'; }).join('');
+  $('#exTopics').innerHTML = '<button type="button" class="tchip" data-ext="" aria-pressed="' + !EX.tp + '">' + esc(t('tmAll')) + '</button>' + EXG.map(function (g) { return '<button type="button" class="tchip" data-ext="' + g + '" aria-pressed="' + (EX.tp === g) + '"><i class="tdot" style="--c:' + gcol(g) + '"></i>' + esc(gname(g)) + '</button>'; }).join('');
+  $('#exFmt').innerHTML = '<button type="button" class="tchip" data-exf="-1" aria-pressed="' + (EX.f < 0) + '">' + esc(t('exAllF')) + '</button>' + F.map(function (n, i) { return '<button type="button" class="tchip" data-exf="' + i + '" aria-pressed="' + (EX.f === i) + '">' + esc(n) + '</button>'; }).join('');
+  $('#exSort').innerHTML = '<span class="tmsl" aria-hidden="true">' + esc(t('tmSortL')) + '</span>' + [['i', t('tmSortI')], ['c', t('tmSortC')], ['n', t('exNew')], ['o', t('exOld')]].map(function (s) { return '<button type="button" class="tchip" data-exs="' + s[0] + '" aria-pressed="' + (EX.sort === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('');
+  $('#exTry').innerHTML = esc(t('try')) + ': ' + ['paro', 'esmad', 'matrícula', 'virtual', 'grados', 'bienestar', 'tesis'].map(function (c) { return '<button type="button" data-exq="' + esc(c) + '">' + esc(c) + '</button>'; }).join(', ') + '.';
+  var sig = X.sigY || {};
+  $('#exSig').innerHTML = Object.keys(sig).length ? '<h3 class="apsub">' + esc(t('exSigH')) + '</h3><p class="hint">' + esc(t('exSigSub')) + '</p><div class="sigs">' + Object.keys(sig).sort().map(function (yy) {
+    return '<div class="sig"><button type="button" class="num linkbtn" data-year="' + yy + '">' + yy + '</button><div class="tmchips">' + sig[yy].slice(0, 6).map(function (w) { return '<button type="button" class="tchip" data-exq="' + esc(w[0]) + '">' + esc(w[0]) + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</div>' : '';
+  if (!EX.ran) { $('#exStatus').textContent = t('exIdle'); $('#exList').innerHTML = ''; $('#exTrend').innerHTML = ''; $('#exWord').innerHTML = ''; $('#exMore').hidden = true; }
+  else exPaint(true);
+  EX.built = true; loadWords();
+}
+function exSearch(qv) { EX.q = qv; EX.m = ''; if (VIEW !== 'explorar') setView('explorar'); $('#exQ').value = qv; exRun(); }
+function exRun() {
+  var tok = ++EX.token, terms = fnorm(EX.q.trim()).split(/\s+/).filter(function (s) { return s.length >= 2; });
+  var ms = D.gm.map(function (m) { return m[0]; }).filter(function (ym) { return !Object.keys(EX.years).length || EX.years[ym.slice(0, 4)]; });
+  EX.res = []; EX.hist = {}; EX.done = 0; EX.total = ms.length; EX.n = 20; EX.ran = true; EX.terms = terms; EX.err = 0;
+  $('#exProg').hidden = false; exPaint(false, true);
+  var i = 0, active = 0;
+  var step = function () {
+    if (tok !== EX.token) return;
+    while (active < 4 && i < ms.length) (function (ym) {
+      active++;
+      loadRows(ym).then(function (R) {
+        active--; if (tok !== EX.token) return;
+        if (R.err) EX.err++;
+        exScan(ym, R, terms); EX.done++;
+        if (EX.done >= EX.total) { EX.live = true; exPaint(true); } else { exPaint(false); step(); }
+      });
+    })(ms[i++]);
+  };
+  if (!ms.length) exPaint(true); else step();
+}
+function exScan(ym, R, terms) {
+  var rows = R.rows, n = 0;
+  if (terms.length && !R.nt) R.nt = rows.map(function (r) { return fnorm(r[6]); });
+  for (var j = 0; j < rows.length; j++) {
+    var r = rows[j]; if (!Array.isArray(r)) continue;
+    if (EX.f >= 0 && r[4] !== EX.f) continue;
+    if (EX.tp && (TG[TPC[r[5]] || 'campus'] || 'vida') !== EX.tp) continue;
+    if (terms.length) { var tx = R.nt[j], ok = true; for (var k = 0; k < terms.length; k++) if (tx.indexOf(terms[k]) < 0) { ok = false; break; } if (!ok) continue; }
+    EX.res.push([ym, j, (+r[2] || 0) + (+r[3] || 0), +r[3] || 0, ym + '-' + r[1]]); n++;
+  }
+  if (n) EX.hist[ym] = n;
+}
+function exPaint(final, force) {
+  var now = Date.now(); if (!final && !force && now - EX.last < 280) return; EX.last = now;
+  var prog = $('#exProg'); prog.firstChild.style.width = (EX.total ? 100 * EX.done / EX.total : 100).toFixed(1) + '%'; if (final) prog.hidden = true;
+  var list = EX.m ? EX.res.filter(function (r) { return r[0] === EX.m; }) : EX.res.slice();
+  list.sort(EX.sort === 'c' ? function (a, b) { return b[3] - a[3]; } : EX.sort === 'n' ? function (a, b) { return a[4] < b[4] ? 1 : -1; } : EX.sort === 'o' ? function (a, b) { return a[4] < b[4] ? -1 : 1; } : function (a, b) { return b[2] - a[2]; });
+  var qv = EX.q.trim();
+  $('#exStatus').textContent = (final ? t('exDone')(fmt(EX.res.length), fmt(D.gtotal || 0), qv) : t('exScan')(EX.done, EX.total, fmt(EX.res.length))) + (EX.m ? ' ' + t('exInMonth')(mlbl(EX.m), fmt(list.length)) : '') + (EX.err ? ' ' + t('exErr')(EX.err) : '');
+  $('#exTrend').innerHTML = EX.res.length ? '<h4>' + esc(t('exTrendH')) + '</h4><p class="hint">' + esc(t('exTrendSub')) + '</p>' + monthStrip(EX.hist, function (v) { return t('posts')(v); }) : '';
+  var toks = EX.terms || [], F = t('fmt');
+  $('#exList').innerHTML = list.slice(0, EX.n).map(function (r) {
+    var p = rowPost(r[0], RAWM[r[0]].rows[r[1]]); if (!p) return '';
+    var body = p.tx || '', k = pfmt(p);
+    return '<button type="button" class="tmrow" data-open="' + esc(p.id) + '"><span class="num">' + esc(dateLbl(p.dt)) + '</span><span class="tmw"><i class="tdot" style="--c:' + gcol(p.g) + '"></i><span><b>' + (toks.length && p.ti ? hl(poTitle(p), toks) : esc(poTitle(p))) + '</b>' +
+      (toks.length && body.length > 90 ? '<em>' + snippet(body, toks) + '</em>' : '') + '<em>' + esc((k ? F[k] + ' · ' : '') + t('tmReact')(fmt(p.lk || 0), fmt(p.cm || 0))) + '</em></span></span></button>';
+  }).join('') || (final ? '<p class="hint">' + esc(t('exNone')) + '</p>' : '');
+  $('#exMore').hidden = list.length <= EX.n;
+  each('#exSort [data-exs]', function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-exs') === EX.sort); });
+  if (final || force) exWord();
+}
+function exWord() {
+  var el = $('#exWord'), terms = EX.terms || [];
+  if (terms.length !== 1) { el.innerHTML = ''; return; }
+  loadWords().then(function (W) {
+    if (!W || (EX.terms || [])[0] !== terms[0]) return;
+    var s = wordSeries(terms[0]);
+    if (!s) { el.innerHTML = '<h4>' + esc(t('exWordH')(terms[0])) + '</h4><p class="hint">' + esc(t('exWordNo')(fmt(X.vocab || 0))) + '</p>'; return; }
+    var rate = {}, tot = 0, pk = '', pv = -1;
+    W.months.forEach(function (ym, i) { rate[ym] = 1000 * s[i] / (W.texts[i] + 400); tot += s[i]; if (s[i] > pv && s[i] >= 3) { pv = s[i]; pk = ym; } }); // +400 texts: a quiet month with two mentions does not tower over the rest
+    el.innerHTML = '<h4>' + esc(t('exWordH')(terms[0])) + '</h4><p class="hint">' + esc(t('exWordSub')(fmt(tot), pk ? mlbl(pk) : '', fmt(pv))) + '</p>' + monthStrip(rate, function (v) { return t('exRate')(dec1(v)); });
+  });
+}
+$('#exForm').addEventListener('submit', function (e) { e.preventDefault(); EX.q = $('#exQ').value; EX.m = ''; exRun(); });
+var exT = 0;
+$('#exQ').addEventListener('input', function () { if (!EX.live) return; var v = this.value; clearTimeout(exT); exT = setTimeout(function () { EX.q = v; EX.m = ''; exRun(); }, 220); });
+$('#exLucky').addEventListener('click', function () { var ys = Object.keys(X.sigY || {}); if (!ys.length) return; var ws = X.sigY[ys[Math.floor(Math.random() * ys.length)]]; exSearch(ws[Math.floor(Math.random() * Math.min(6, ws.length))][0]); });
+$('#exMore').addEventListener('click', function () { EX.n += 30; exPaint(true); });
+$('#explorar').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-exy],[data-ext],[data-exf],[data-exs],[data-xm]'); if (!b) return;
+  if (b.hasAttribute('data-exy')) { var y = b.getAttribute('data-exy'); if (!y) EX.years = {}; else if (EX.years[y]) delete EX.years[y]; else EX.years[y] = 1; EX.m = ''; exBuild(); exRun(); }
+  else if (b.hasAttribute('data-ext')) { EX.tp = b.getAttribute('data-ext'); exBuild(); exRun(); }
+  else if (b.hasAttribute('data-exf')) { EX.f = +b.getAttribute('data-exf'); exBuild(); exRun(); }
+  else if (b.hasAttribute('data-exs')) { EX.sort = b.getAttribute('data-exs'); EX.n = 20; if (EX.ran) exPaint(true); else exRun(); }
+  else if (b.hasAttribute('data-xm')) { var ym = b.getAttribute('data-xm'); EX.m = EX.m === ym ? '' : ym; EX.n = 20; if (EX.ran) exPaint(true); }
+});
+
+/* the seven eras, measured the same way */
+var ER = { a: 'e6', b: 'e7', sort: 'a', dir: 1 };
+function eraStats(er) {
+  var evs = EV.filter(function (e) { return e.y >= er.a && e.y <= er.b; }), c = {}, cert = { hecho: 0, version: 0, rumor: 0 }, yc = {};
+  evs.forEach(function (e) { c[e.g] = (c[e.g] || 0) + 1; cert[e.cert] = (cert[e.cert] || 0) + 1; yc[e.y] = (yc[e.y] || 0) + 1; });
+  var gs = ORDER.filter(function (g) { return c[g]; }).sort(function (a, b) { return c[b] - c[a]; }), yrs = er.b - er.a + 1, top = Object.keys(yc).sort(function (a, b) { return yc[b] - yc[a]; })[0];
+  return { er: er, evs: evs, n: evs.length, yrs: yrs, per: evs.length / yrs, c: c, gs: gs, dom: gs[0] || '', domShare: evs.length && gs[0] ? c[gs[0]] / evs.length : 0, cert: cert, doc: evs.length ? cert.hecho / evs.length : 0,
+    keys: evs.filter(function (e) { return KEYS[e.id]; }), ppl: CHY.filter(function (o) { for (var y = er.a; y <= er.b; y++) if (o.y[y]) return true; return false; }).map(function (o) { return o.c; }), yc: yc, top: top ? +top : 0, g: (X.era && X.era[er.id]) || null };
+}
+function eraTone(er) {
+  if (!D.cm) return null; var n = 0, k = {}, w = 0, h = 0;
+  for (var y = er.a; y <= er.b; y++) { var r = D.cm.y[y]; if (!r) continue; n += r[0]; Object.keys(r[1]).forEach(function (kk) { k[kk] = (k[kk] || 0) + r[1][kk]; }); w += r[0] * (r[3] || 0); h += r[0] * (r[4] || 0); }
+  return n ? { row: [n, k], words: w / n, hour: h / n } : null;
+}
+function erBuild() {
+  var all = ERAS.map(eraStats), avg = EV.length / (Y1 - Y0 + 1), mxPer = Math.max.apply(null, all.map(function (s) { return s.per; }));
+  var cols = [['a', t('erCEra')], ['y', t('erCYears')], ['n', t('erCEv')], ['p', t('erCPer')], ['d', t('erCDoc')], ['t', t('erCTopic')], ['k', t('erCKeys')], ['c', t('erCPpl')]];
+  var val = { a: function (s) { return s.er.a; }, y: function (s) { return s.yrs; }, n: function (s) { return s.n; }, p: function (s) { return s.per; }, d: function (s) { return s.doc; }, t: function (s) { return s.domShare; }, k: function (s) { return s.keys.length; }, c: function (s) { return s.ppl.length; } };
+  var rows = all.slice().sort(function (x, y) { return (val[ER.sort](x) - val[ER.sort](y)) * ER.dir; });
+  $('#erTable').innerHTML = '<table class="ert stack"><thead><tr>' + cols.map(function (c) { return '<th scope="col"' + (ER.sort === c[0] ? ' aria-sort="' + (ER.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" data-ersort="' + c[0] + '">' + esc(c[1]) + (ER.sort === c[0] ? '<span aria-hidden="true">' + (ER.dir > 0 ? ' ↑' : ' ↓') + '</span>' : '') + '</button></th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (s) {
+    return '<tr class="' + (s.er.id === ER.a ? 'on' : '') + '"><th scope="row"><button type="button" class="linkbtn" data-erpick="' + s.er.id + '">' + esc(s.er[lang]) + '</button><span class="num">' + s.er.a + '–' + s.er.b + '</span></th>' +
+      '<td data-l="' + esc(cols[1][1]) + '" class="num">' + s.yrs + '</td><td data-l="' + esc(cols[2][1]) + '" class="num">' + s.n + '</td>' +
+      '<td data-l="' + esc(cols[3][1]) + '"><span class="erbar"><i style="width:' + (100 * s.per / mxPer).toFixed(1) + '%"></i></span><span class="num">' + dec1(s.per) + '</span></td>' +
+      '<td data-l="' + esc(cols[4][1]) + '" class="num">' + Math.round(s.doc * 100) + '%</td>' +
+      '<td data-l="' + esc(cols[5][1]) + '" class="ertp">' + (s.dom ? '<i class="tdot" style="--c:' + gcol(s.dom) + '"></i> ' + esc(gname(s.dom)) + ' <span class="num">' + Math.round(s.domShare * 100) + '%</span>' : '—') + '</td>' +
+      '<td data-l="' + esc(cols[6][1]) + '" class="num">' + s.keys.length + '</td><td data-l="' + esc(cols[7][1]) + '" class="num">' + s.ppl.length + '</td></tr>';
+  }).join('') + '</tbody></table>';
+  var strip = function (cur, attr, none) { return (none ? '<button type="button" class="erabtn' + (!cur ? ' on' : '') + '" ' + attr + '="" aria-pressed="' + !cur + '"><span class="num">—</span><b>' + esc(t('erNone')) + '</b></button>' : '') + ERAS.map(function (er) { return '<button type="button" class="erabtn' + (cur === er.id ? ' on' : '') + '" ' + attr + '="' + er.id + '" aria-pressed="' + (cur === er.id) + '"><span class="num">' + er.a + '–' + er.b + '</span><b>' + esc(er[lang]) + '</b></button>'; }).join(''); };
+  $('#erStripA').innerHTML = strip(ER.a, 'data-erpick', false); $('#erStripB').innerHTML = strip(ER.b, 'data-ercmp', true);
+  var sa = all.filter(function (s) { return s.er.id === ER.a; })[0] || all[0], sb = ER.b && ER.b !== ER.a ? all.filter(function (s) { return s.er.id === ER.b; })[0] : null;
+  $('#erA').innerHTML = eraPanel(sa, sb, avg); $('#erB').innerHTML = sb ? eraPanel(sb, sa, avg) : ''; $('#erB').hidden = !sb;
+  $('.ergrid').classList.toggle('one', !sb);
+}
+function eraPanel(s, o, avg) {
+  var er = s.er, g = s.g, h = [], F = t('fmt'), pc = function (v) { return Math.round(v * 100) + '%'; };
+  h.push('<span class="num">' + er.a + '–' + er.b + '</span><h3>' + esc(er[lang]) + '</h3><p class="erdes">' + esc(lang === 'es' ? er.des : er.den) + '</p>');
+  h.push('<ul class="ernums"><li><b class="num">' + s.n + '</b><span>' + esc(t('one')(s.n, 'ev')) + '</span></li><li><b class="num">' + dec1(s.per) + '</b><span>' + esc(t('erPerL')) + '</span></li><li><b class="num">' + pc(s.doc) + '</b><span>' + esc(t('erDocL')) + '</span></li><li><b class="num">' + s.ppl.length + '</b><span>' + esc(t('one')(s.ppl.length, 'ch')) + '</span></li></ul>');
+  var rd = [];
+  if (s.dom) rd.push(t('erDom')(gname(s.dom), pc(s.domShare)));
+  rd.push(t('erDense')(dec1(s.per), dec1(avg), s.per >= avg));
+  if (s.top) rd.push(t('erPeak')(s.top, s.yc[s.top]));
+  rd.push(s.cert.version + s.cert.rumor ? t('erCert')(s.cert.version, s.cert.rumor) : t('erAllDoc'));
+  if (g) { rd.push(t('erGroup')(fmt(g.n), fmt(g.v), g.days[0] ? dateLbl(g.days[0][0]) : '')); rd.push(t('erShare')(pc(g.f[3] / Math.max(1, g.n)), o && o.g ? pc(o.g.f[3] / Math.max(1, o.g.n)) : '')); }
+  else rd.push(t('tmBefore'));
+  h.push('<h4>' + esc(t('erRead')) + '</h4><ul class="erread">' + rd.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
+  if (s.gs.length) h.push('<h4>' + esc(t('erTopics')) + '</h4><div class="tmmix"><div class="tbar" role="img" aria-label="' + esc(s.gs.map(function (x) { return gname(x) + ' ' + s.c[x]; }).join(', ')) + '">' + s.gs.map(function (x) { return '<i style="flex:' + s.c[x] + ';--c:' + gcol(x) + '"></i>'; }).join('') + '</div><div class="tmchips">' + s.gs.map(function (x) { return '<button type="button" class="tchip" data-ertopic="' + x + '" data-erfrom="' + er.id + '"><i class="tdot" style="--c:' + gcol(x) + '"></i>' + esc(gname(x)) + ' <span class="num">' + s.c[x] + '</span></button>'; }).join('') + '</div></div>');
+  var mxY = 1; for (var y = er.a; y <= er.b; y++) mxY = Math.max(mxY, s.yc[y] || 0);
+  var yb = ''; for (y = er.a; y <= er.b; y++) { var n = s.yc[y] || 0; yb += '<button type="button" data-year="' + y + '" aria-label="' + y + ': ' + n + ' ' + esc(t('one')(n, 'ev')) + '" title="' + y + ': ' + n + '"><i style="height:' + (n ? Math.max(8, 100 * n / mxY) : 0) + '%"></i></button>'; }
+  h.push('<h4>' + esc(t('erYears')) + '</h4><div class="eryrs" style="--n:' + s.yrs + '">' + yb + '</div><div class="tmdax"><span>' + er.a + '</span><span>' + er.b + '</span></div>');
+  if (s.keys.length) h.push('<h4>' + esc(t('tmEraKeys')) + '</h4>' + s.keys.map(function (e) { return tmRow(e, evDate(e), '', '<i class="kmark"></i>'); }).join(''));
+  if (s.ppl.length) h.push('<h4>' + esc(t('erPpl')) + '</h4><div class="tmchips">' + s.ppl.map(function (c) { return '<button type="button" class="tchip" data-open="' + c.id + '"><i class="pm"></i>' + esc(c.name) + '</button>'; }).join('') + '</div>');
+  if (g) {
+    h.push('<h4>' + esc(t('erFmtH')) + '</h4><p class="hint">' + esc(t('erFmtSub')(fmt(g.n), g.months)) + '</p><div class="erbars">' + [3, 0, 1, 2].map(function (i) {
+      var v = g.f[i] / Math.max(1, g.n), ov = o && o.g ? o.g.f[i] / Math.max(1, o.g.n) : -1;
+      return '<div class="erb"><span>' + esc(F[i]) + '</span><span class="erbar"><i style="width:' + (100 * v).toFixed(1) + '%"></i>' + (ov >= 0 ? '<s style="left:' + Math.min(99.5, 100 * ov).toFixed(1) + '%"></s>' : '') + '</span><span class="num">' + pc(v) + '</span></div>';
+    }).join('') + '</div>');
+    var tn = eraTone(er), to = o ? eraTone(o.er) : null;
+    if (tn) h.push('<h4>' + esc(t('erToneH')(fmt(tn.row[0]))) + '</h4><div class="erbars">' + CMK.map(function (k) {
+      var v = cmShare(tn.row, k), ov = to ? cmShare(to.row, k) : -1;
+      return '<div class="erb"><span>' + esc(t('cmk')[k]) + '</span><span class="erbar"><i style="width:' + Math.min(100, 200 * v).toFixed(1) + '%"></i>' + (ov >= 0 ? '<s style="left:' + Math.min(99.5, 200 * ov).toFixed(1) + '%"></s>' : '') + '</span><span class="num">' + pc(v) + '</span></div>';
+    }).join('') + '</div><p class="hint">' + esc(t('tmCmNote')(Math.round(tn.hour * 100), Math.round(tn.words))) + (o && o.g ? ' ' + esc(t('erMark')(o.er[lang])) : '') + '</p>');
+    if (g.words && g.words.length) h.push('<h4>' + esc(t('erWordsH')) + '</h4><p class="hint">' + esc(t('erWordsSub')) + '</p><div class="tmchips">' + g.words.slice(0, 12).map(function (w) { return '<button type="button" class="tchip" data-exq="' + esc(w[0]) + '">' + esc(w[0]) + '</button>'; }).join('') + '</div>');
+    var mxH = Math.max.apply(null, g.hours.concat([1])), pkH = g.hours.indexOf(mxH);
+    h.push('<h4>' + esc(t('erClockH')(pkH)) + '</h4><div class="dhr" role="img" aria-label="' + esc(t('erClockH')(pkH)) + '">' + g.hours.map(function (v, i) { return '<span title="' + i + ' h: ' + fmt(v) + '"><i style="height:' + Math.max(4, 100 * v / mxH).toFixed(0) + '%"' + (i === pkH ? ' class="pk"' : '') + '></i></span>'; }).join('') + '</div><div class="tmdax"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>');
+    if (g.days.length) h.push('<h4>' + esc(t('erDaysH')) + '</h4>' + g.days.map(function (d) { return '<button type="button" class="tmrow" data-day="' + d[0] + '"><span class="num">' + esc(dateLbl(d[0])) + '</span><span class="tmw"><span><b>' + esc(PEAK[d[0]] ? PEAK[d[0]][lang === 'es' ? 0 : 1] : t('dayHead').posts) + '</b><em>' + esc(t('tmInter')(fmt(d[1]))) + '</em></span></span></button>'; }).join(''));
+    var tops = (g.top || []).map(function (id) { return own(BY, id) ? BY[id] : null; }).filter(Boolean);
+    if (tops.length) h.push('<h4>' + esc(t('erTopH')) + '</h4>' + tops.map(function (p) { return tmRow(p, dateLbl(p.dt), t('tmReact')(fmt(p.lk || 0), fmt(p.cm || 0)), '<i class="tdot" style="--c:' + gcol(p.g) + '"></i>'); }).join(''));
+  }
+  return h.join('');
+}
+$('#eras').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-ersort],[data-erpick],[data-ercmp],[data-ertopic]'); if (!b) return;
+  if (b.hasAttribute('data-ersort')) { var c = b.getAttribute('data-ersort'); if (ER.sort === c) ER.dir = -ER.dir; else { ER.sort = c; ER.dir = c === 'a' ? 1 : -1; } erBuild(); }
+  else if (b.hasAttribute('data-erpick')) { ER.a = b.getAttribute('data-erpick'); if (ER.b === ER.a) ER.b = ''; erBuild(); viewHash(); $('#erA').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'nearest' }); }
+  else if (b.hasAttribute('data-ercmp')) { var v = b.getAttribute('data-ercmp'); ER.b = v === ER.a ? '' : v; erBuild(); }
+  else if (b.hasAttribute('data-ertopic')) { var er = ERAS.filter(function (x) { return x.id === b.getAttribute('data-erfrom'); })[0]; TM.f = b.getAttribute('data-ertopic'); TM.key = false; setView('viaje', true); tmFilters(); drawDial(); var y0 = er.a; for (var y = er.a; y <= er.b; y++) if (tmHasY(y)) { y0 = y; break; } tmSet(y0); goViaje(); }
+});
+
+/* lifelines: every person as a bar across the years they appear */
+function lifeDraw() {
+  var el = $('#life'); if (!el) return;
+  var rows = CHY.filter(function (o) { return pFilter === 'all' || o.c.g === pFilter; }).map(function (o) { var ys = Object.keys(o.y).map(Number).sort(function (a, b) { return a - b; }); return { c: o.c, a: ys[0] || Y0, b: ys[ys.length - 1] || Y0, ys: ys }; }).sort(function (p, q) { return p.a - q.a || p.b - q.b; });
+  var pos = function (y) { return (100 * (y - Y0) / (Y1 - Y0 + 1)).toFixed(2); }, ax = '';
+  for (var d = 1940; d <= 2020; d += 10) ax += '<span style="left:' + pos(d) + '%">' + d + '</span>';
+  el.innerHTML = '<div class="lifeax" aria-hidden="true"><span></span><div>' + ax + '</div></div>' + rows.map(function (r) {
+    var items = r.c.items.map(function (id) { return BY[id]; }).filter(function (x) { return x && x.y; });
+    return '<button type="button" class="lifer" data-open="' + r.c.id + '" aria-label="' + esc(r.c.name + ', ' + r.c.yrs) + '"><span class="lifen">' + esc(r.c.name) + '</span><span class="lifet"><i class="lifeb" style="left:' + pos(r.a) + '%;width:' + Math.max(1.2, 100 * (r.b - r.a + 1) / (Y1 - Y0 + 1)).toFixed(2) + '%"></i>' +
+      items.map(function (x) { return '<i class="lifed" style="left:' + pos(x.y + 0.5) + '%"></i>'; }).join('') + '</span></button>';
+  }).join('') + '<div class="lifeneedle" id="lifeNeedle" aria-hidden="true"><span class="num"></span></div>';
+  lifeNeedle();
+}
+function lifeNeedle() {
+  var n = $('#lifeNeedle'), tr = $('#life .lifet'); if (!n || !tr || VIEW !== 'personas') return;
+  var host = $('#life').getBoundingClientRect(), r = tr.getBoundingClientRect(); if (!r.width) return;
+  var x = r.width * (TM.y - Y0 + 0.5) / (Y1 - Y0 + 1), flip = x > r.width - 40;
+  n.style.left = (r.left - host.left + x).toFixed(1) + 'px'; n.firstChild.textContent = TM.y; n.classList.toggle('flip', flip);
+  var lo = flip ? x - 40 : x - 34, hi = flip ? x + 2 : x + 36;
+  each('#life .lifeax div span', function (sp) { var sx = r.width * parseFloat(sp.style.left) / 100; sp.style.visibility = sx > lo && sx < hi ? 'hidden' : ''; });
+}
+
 /* ---------- static copy, hero, footer ---------- */
 function applyCopy() {
   document.documentElement.lang = lang;
@@ -2554,7 +3490,7 @@ function applyCopy() {
 }
 function renderAll() {
   TIPS = {};
-  applyCopy(); buildPeople(); renderVoces(); tmBuild();
+  applyCopy(); buildPeople(); renderVoces(); tmBuild(); xRender();
   if (!sbox.hidden) runSearch();
 }
 $('#lang').addEventListener('click', function () { lang = lang === 'es' ? 'en' : 'es'; try { localStorage.setItem('mu-lang', lang); } catch (e) {} renderAll(); });
@@ -2565,19 +3501,19 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fun
 var lastW = window.innerWidth, rT = 0;
 window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { glyph.size(); }, 160); });
 // nav dot follows the section in view
-var navIo = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) Array.prototype.forEach.call(document.querySelectorAll('.nav a'), function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); }); }); navKeep(); }, { rootMargin: '-45% 0px -50% 0px' }) : null;
 function navFit() { var n = $('#nav'); n.classList.toggle('more', n.scrollLeft + n.clientWidth < n.scrollWidth - 2); }
 function navKeep() { var n = $('#nav'), on = n.querySelector('a.on'); if (on) { var r = on.getBoundingClientRect(), nr = n.getBoundingClientRect(); if (r.left < nr.left || r.right > nr.right - 40) n.scrollLeft += r.left - nr.left - 8; } navFit(); }
 $('#nav').addEventListener('scroll', navFit, { passive: true }); window.addEventListener('resize', navFit);
-if (navIo) ['viaje', 'personas', 'aportes'].forEach(function (id) { navIo.observe(document.getElementById(id)); });
 
 (function () { // #y1998 opens a year, #m2019-10 a month
   var h = (location.hash || '').slice(1), m = /^m(\d{4})-(\d{2})$/.exec(h), y = /^y(\d{4})$/.exec(h);
   if (m && GMY[m[1] + '-' + m[2]]) { TM.y = +m[1]; TM.m = m[1] + '-' + m[2]; } else if (y && +y[1] >= Y0 && +y[1] <= Y1) TM.y = +y[1];
   if (!TM.m && inGroup(TM.y)) TM.m = busiestMonth(TM.y);
 })();
+var h0 = (location.hash || '').slice(1);
 glyph.size(); glyph.set(String(TM.y));
 renderAll();
-if (location.hash && own(BY, location.hash.slice(1))) openItem(location.hash.slice(1));
+setView('viaje', true, true);
+if (h0 && !/^[ym]\d/.test(h0)) routeHash(h0);
 })();
 </script>
